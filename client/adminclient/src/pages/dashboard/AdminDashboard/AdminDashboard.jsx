@@ -22,6 +22,7 @@ import IssueModal from "./IssueModal";
 import Departments from "./Departments";
 import MapIssues from "./MapIssues";
 import { ThemeContext } from "../../../Context/ThemeContext";
+import { API_BACKEND_URL } from "../../../config";
 import {useNavigate} from "react-router-dom";
 export default function AdminDashboard() {
   const { isDark, toggleTheme } = useContext(ThemeContext);
@@ -54,7 +55,7 @@ const navigate=useNavigate();
     }
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_APP_API_BACKEND_URL}/api/admin/AdminDetails`, {
+      const response = await fetch(`${API_BACKEND_URL}/api/admin/AdminDetails`, {
         method: "GET",
         headers: {
           authorization: token,

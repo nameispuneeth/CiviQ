@@ -33,7 +33,86 @@ router.get("/AdminDetails", async (req, res) => {
     } catch (e) {
         res.send({ status: 'error', error: e });
     }
-})
+});
+
+router.get("/issues/paginated", async (req, res) => {
+    const token = req.headers.authorization;
+    if (!token) return res.status(401).json({ ok: false, error: "Unauthorized" });
+
+    try {
+        await jwt.verify(token, AdminSecretCode);
+
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const { status, category, search } = req.query;
+
+        // Build filter
+        const filter = { duplicate_of: null };
+        if (status && status !== "all") {
+            filter.status = status;
+        }
+        if (category && category !== "all") {
+            filter.category = category;
+        }
+        if (search && search.trim()) {
+            const searchRegex = new RegExp(search.trim(), "i");
+            filter.$or = [
+                { title: searchRegex },
+                { description: searchRegex },
+                { address: searchRegex },
+                { assigned_department: searchRegex },
+                { assigned_department_employee: searchRegex },
+            ];
+        }
+
+        const skip = (page - 1) * limit;
+
+        const [issues, totalCount, stats] = await Promise.all([
+            Issue.find(filter)
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(limit),
+            Issue.countDocuments(filter),
+            Issue.aggregate([
+                { $match: { duplicate_of: null } },
+                {
+                    $group: {
+                        _id: null,
+                        total: { $sum: 1 },
+                        pending: {
+                            $sum: { $cond: [{ $eq: ["$status", "pending"] }, 1, 0] }
+                        },
+                        inprogress: {
+                            $sum: { $cond: [{ $eq: ["$status", "inprogress"] }, 1, 0] }
+                        },
+                        resolved: {
+                            $sum: { $cond: [{ $eq: ["$status", "resolved"] }, 1, 0] }
+                        }
+                    }
+                }
+            ])
+        ]);
+
+        const counts = stats[0] || { total: 0, pending: 0, inprogress: 0, resolved: 0 };
+
+        res.json({
+            ok: true,
+            issues,
+            totalCount,
+            totalPages: Math.ceil(totalCount / limit) || 1,
+            currentPage: page,
+            stats: {
+                total: counts.total,
+                pending: counts.pending,
+                inprogress: counts.inprogress,
+                resolved: counts.resolved
+            }
+        });
+    } catch (err) {
+        console.error("Error fetching paginated issues:", err);
+        res.status(500).json({ ok: false, error: err.message });
+    }
+});
 
 router.post("/AddEmployees", async (req, res) => {
     try {
@@ -118,6 +197,16 @@ router.post("/issues/assign/:id", async (req, res) => {
 
         await issue.save();
 
+        // Sync status to all duplicate issues referencing this parent
+        await Issue.updateMany(
+            { duplicate_of: issue._id },
+            {
+                status: "inprogress",
+                assigned_department: departmentName,
+                assigned_department_employee: employee.name,
+                assigned_date: issue.assigned_date,
+            }
+        );
 
         // Push issue to the employee’s issue list
         if (!employee.issues.includes(issue._id)) {
@@ -131,16 +220,15 @@ router.post("/issues/assign/:id", async (req, res) => {
             issue,
         });
     } catch (err) {
-
         console.error("Error assigning issue:", err);
         res.status(500).json({
             message: "Internal server error", ok: false,
         });
     }
 });
+
 router.post("/issues/changeToResolved/:id", async (req, res) => {
     const issueId = req.params.id;
-    const { departmentName, employeeEmail } = req.body;
 
     try {
         const issue = await Issue.findById(issueId);
@@ -150,7 +238,7 @@ router.post("/issues/changeToResolved/:id", async (req, res) => {
         if (!issue.assigned_employee_finished) {
             return res.status(400).json({
                 ok: false,
-                error: `${issue.assigned_employee} has not finished their job yet`,
+                error: `${issue.assigned_department_employee || "Assigned employee"} has not finished their job yet`,
             });
         }
 
@@ -160,11 +248,21 @@ router.post("/issues/changeToResolved/:id", async (req, res) => {
 
         await issue.save();
 
+        // Sync resolved status to all duplicate reports
+        await Issue.updateMany(
+            { duplicate_of: issue._id },
+            {
+                status: "resolved",
+                resolved_date: issue.resolved_date,
+                assigned_employee_finished: true,
+            }
+        );
+
         res.json({ ok: true, message: "Issue marked as resolved", issue });
     } catch (err) {
         console.error(err);
         res.status(500).json({ ok: false, error: "Server error" });
     }
-})
+});
 
 module.exports=router;

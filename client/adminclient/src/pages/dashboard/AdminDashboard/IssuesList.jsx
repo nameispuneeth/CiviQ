@@ -1,136 +1,176 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useEffect, useContext, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Search, Eye, Save, RefreshCw, Play, CheckCircle,
-  Clock, AlertTriangle, MapPin, Calendar
+  Search, Eye, RefreshCw, Play, CheckCircle,
+  Clock, AlertTriangle, MapPin, Calendar, Users, Tag,
+  ChevronLeft, ChevronRight, X, Building2, UserCheck,
 } from "lucide-react";
 import { ThemeContext } from "../../../Context/ThemeContext";
+import { API_BACKEND_URL } from "../../../config";
 import IssueModal from "./IssueModal";
 import toast from "react-hot-toast";
 
-export default function IssuesList({ issues: initialIssues, dept: dept }) {
+export default function IssuesList({ dept: dept = [] }) {
   const { isDark } = useContext(ThemeContext);
   const navigate = useNavigate();
-  const [Departments] = useState(dept);
+
+  const [Departments, setDepartments] = useState(dept || []);
   const [loading, setLoading] = useState(false);
-  const [issues, setIssues] = useState([...initialIssues].reverse());
-  const [filters, setFilters] = useState({ search: "" });
+  const [issues, setIssues] = useState([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [page, setPage] = useState(1);
+  const [rowsPerPage] = useState(10);
+
+  const [stats, setStats] = useState({ total: 0, pending: 0, inprogress: 0, resolved: 0 });
+  const [searchInput, setSearchInput] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
-  const [page, setPage] = useState(0);
-  const [rowsPerPage] = useState(10);
+
   const [selectedIssue, setSelectedIssue] = useState(null);
-  const [InProgressLoading,setInProgressLoading]=useState(false);
+  const [InProgressLoading, setInProgressLoading] = useState(false);
   const [modalIssue, setModalIssue] = useState(null);
   const [selectedDept, setSelectedDept] = useState("");
   const [selectedEmployee, setSelectedEmployee] = useState("");
-  
-  const Spinner = () => {
-    return (
-      <div className={`${isDark ? "bg-gray-800 border-[#333333]" : "bg-white border-[#E6E6E6]"}  min-h-screen flex items-center justify-center`}>
-        <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
-  }
-  const SmallSpinner = () => (
-    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+
+  useEffect(() => {
+    setDepartments(dept || []);
+  }, [dept]);
+
+  const Spinner = () => (
+    <div className={`${isDark ? "bg-[#1E1E1E]" : "bg-white"} min-h-[320px] flex items-center justify-center`}>
+      <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+    </div>
   );
-  const fetchData = async () => {
-    const token = localStorage.getItem("token") || sessionStorage.getItem("token");
-    setLoading(true);
 
-    if (!token) {
-      setLoading(false);
-      toast.error("Login Required");
-      navigate("/login");
-      return;
-    }
+  const SmallSpinner = () => (
+    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+  );
 
-    try {
-      const response = await fetch(`${import.meta.env.VITE_APP_API_BACKEND_URL}/api/admin/AdminDetails`, {
-        method: "GET",
-        headers: {
-          authorization: token,
-          "Content-Type": "application/json",
-        },
+  // ── Fetch Paginated Issues from Backend ──
+  const fetchPaginatedIssues = useCallback(
+    async (targetPage = 1, customParams = {}) => {
+      setLoading(true);
+      const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+
+      if (!token) {
+        setLoading(false);
+        toast.error("Login Required");
+        navigate("/login");
+        return;
+      }
+
+      const querySearch = customParams.search !== undefined ? customParams.search : searchInput;
+      const queryStatus = customParams.status !== undefined ? customParams.status : statusFilter;
+      const queryCategory = customParams.category !== undefined ? customParams.category : categoryFilter;
+
+      const params = new URLSearchParams({
+        page: targetPage.toString(),
+        limit: rowsPerPage.toString(),
+        status: queryStatus,
+        category: queryCategory,
+        search: querySearch.trim(),
       });
 
-      const data = await response.json();
-      setIssues([...(data.Issues || [])].reverse());
+      try {
+        const response = await fetch(`${API_BACKEND_URL}/api/admin/issues/paginated?${params}`, {
+          method: "GET",
+          headers: {
+            authorization: token,
+            "Content-Type": "application/json",
+          },
+        });
 
-    } catch (err) {
-      console.error("Error fetching admin details:", err);
-      toast.error("Failed to load data");
-    }
-    setLoading(false);
-  };
+        const data = await response.json();
+        if (data.ok) {
+          setIssues(data.issues || []);
+          setTotalCount(data.totalCount || 0);
+          setTotalPages(data.totalPages || 1);
+          setPage(data.currentPage || targetPage);
+          if (data.stats) {
+            setStats(data.stats);
+          }
+        } else {
+          toast.error(data.error || "Failed to load issues");
+        }
+      } catch (err) {
+        console.error("Error fetching paginated issues:", err);
+        toast.error("Network error while loading issues");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [searchInput, statusFilter, categoryFilter, rowsPerPage, navigate]
+  );
 
+  // Initial & Filter Trigger
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchPaginatedIssues(1, { search: searchInput, status: statusFilter, category: categoryFilter });
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchInput, statusFilter, categoryFilter]);
 
   const handleChangeStatus = async (issue) => {
     if (!issue.assigned_employee_finished) {
-      toast.error(`${issue.assigned_department_employee} Didnt Finished His Job`);
+      toast.error(`${issue.assigned_department_employee || "Assigned employee"} has not finished their job yet`);
       return;
     }
 
-    const deptmt = Departments.find(dept => dept.name === issue.assigned_department);
+    const deptmt = Departments.find((d) => d.name === issue.assigned_department);
     if (!deptmt) {
       toast.error("Department not found!");
       return;
     }
 
-    // 🔍 Find the employee inside that department
-    const employee = deptmt.employees.find(emp => emp.name === issue.assigned_department_employee);
+    const employee = deptmt.employees?.find((emp) => emp.name === issue.assigned_department_employee);
     if (!employee) {
       toast.error("Employee not found!");
       return;
     }
 
-    const res = await fetch(`${import.meta.env.VITE_APP_API_BACKEND_URL}/api/admin/issues/changeToResolved/${issue._id}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        departmentName: issue.assigned_department,
-        employeeEmail: employee.email,
-      }),
-    });
+    try {
+      const res = await fetch(`${API_BACKEND_URL}/api/admin/issues/changeToResolved/${issue._id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          departmentName: issue.assigned_department,
+          employeeEmail: employee.email,
+        }),
+      });
 
-    const data = await res.json();
-    if (data.ok) {
-      setIssues(prevIssues =>
-        prevIssues.map(previssue =>
-          previssue._id === issue._id
-            ? {
-              ...issue,
-              status: "resolved",
-              updatedAt: new Date().toISOString(),
-            }
-            : previssue
-        )
-      );
-
-    } else {
-      toast.error("Network Issues");
+      const data = await res.json();
+      if (data.ok) {
+        toast.success("Issue resolved successfully");
+        fetchPaginatedIssues(page);
+      } else {
+        toast.error(data.error || "Failed to resolve issue");
+      }
+    } catch (e) {
+      toast.error("Network error resolving issue");
     }
-  }
+  };
+
   const handleAssign = async () => {
     if (!selectedDept || !selectedEmployee) {
       toast.error("Please select both department and employee.");
       return;
     }
-    const deptmt = Departments.find(dept => dept.name === selectedDept);
+    const deptmt = Departments.find((d) => d.name === selectedDept);
     if (!deptmt) {
       toast.error("Department not found!");
       return;
     }
 
-    const employee = deptmt.employees.find(emp => emp.name === selectedEmployee);
+    const employee = deptmt.employees?.find((emp) => emp.name === selectedEmployee);
     if (!employee) {
       toast.error("Employee not found!");
       return;
     }
 
     try {
-      const res = await fetch(`${import.meta.env.VITE_APP_API_BACKEND_URL}/api/admin/issues/assign/${modalIssue._id}`, {
+      const res = await fetch(`${API_BACKEND_URL}/api/admin/issues/assign/${modalIssue._id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -141,333 +181,390 @@ export default function IssuesList({ issues: initialIssues, dept: dept }) {
 
       const data = await res.json();
       if (data.ok) {
-        toast.success("Updated SuccesFully");
-        setIssues(prevIssues =>
-          prevIssues.map(issue =>
-            issue._id === modalIssue._id
-              ? {
-                ...issue,
-                status: "inprogress",
-                assigned_department: selectedDept,
-                assigned_department_employee: selectedEmployee,
-                assigned_date: new Date().toISOString(),
-              }
-              : issue
-          )
-        );
-
+        toast.success("Assigned successfully");
         setModalIssue(null);
         setSelectedDept("");
         setSelectedEmployee("");
+        fetchPaginatedIssues(page);
       } else {
-        toast.error("Failed To Uplaod");
+        toast.error(data.error || "Failed to assign issue");
       }
-      setModalIssue(null);
     } catch (e) {
-      toast.error("Network Issues");
+      toast.error("Network error while assigning");
     }
-  }
+  };
 
-  const filteredIssues = issues.filter(issue => {
-    const search = filters.search.toLowerCase();
-    const matchesSearch =
-      (issue.title || "").toLowerCase().includes(search) ||
-      (issue.description || "").toLowerCase().includes(search) ||
-      (issue.location_address || "").toLowerCase().includes(search);
-
-    const matchesStatus =
-      statusFilter === "all" || issue.status === statusFilter;
-
-    const matchesCategory =
-      categoryFilter === "all" ||
-      (issue.category || "").toLowerCase() === categoryFilter.toLowerCase();
-
-    return matchesSearch && matchesStatus && matchesCategory;
-  });
-
-
-
-  const totalPages = Math.ceil(filteredIssues.length / rowsPerPage);
-  const paginatedIssues = filteredIssues.slice(
-    page * rowsPerPage,
-    (page + 1) * rowsPerPage
-  );
-
-
-  const getStatusInfo = status => {
+  const getStatusInfo = (status) => {
     const statusMap = {
       pending: {
         label: "Pending",
         icon: Clock,
-        color: isDark ? "text-yellow-400" : "text-yellow-700",
-        bgColor: isDark ? "bg-yellow-900/40" : "bg-yellow-100",
-        borderColor: "border-yellow-500/40",
+        color: isDark ? "text-amber-400" : "text-amber-700",
+        bgColor: isDark ? "bg-amber-500/10" : "bg-amber-50",
+        borderColor: isDark ? "border-amber-500/20" : "border-amber-200",
       },
       inprogress: {
         label: "In Progress",
         icon: AlertTriangle,
         color: isDark ? "text-blue-400" : "text-blue-700",
-        bgColor: isDark ? "bg-blue-900/40" : "bg-blue-100",
-        borderColor: "border-blue-500/40",
+        bgColor: isDark ? "bg-blue-500/10" : "bg-blue-50",
+        borderColor: isDark ? "border-blue-500/20" : "border-blue-200",
       },
       resolved: {
         label: "Resolved",
         icon: CheckCircle,
-        color: isDark ? "text-green-400" : "text-green-700",
-        bgColor: isDark ? "bg-green-900/40" : "bg-green-100",
-        borderColor: "border-green-500/40",
+        color: isDark ? "text-emerald-400" : "text-emerald-700",
+        bgColor: isDark ? "bg-emerald-500/10" : "bg-emerald-50",
+        borderColor: isDark ? "border-emerald-500/20" : "border-emerald-200",
       },
     };
     return statusMap[status] || statusMap.pending;
   };
+
   const handleDepartmentChange = (deptName) => {
     setSelectedDept(deptName);
     setSelectedEmployee("");
   };
-  const departments = [
-    "Roads & Infrastructure",
-    "Street Lighting",
-    "Sanitation",
-    "Parks & Recreation",
-    "Water & Utilities",
-    "General Services",
-    "Emergency Services",
-  ];
 
   const categories = ["Roads", "Lighting", "Sanitation", "Parks", "Water", "Other"];
 
-  const baseClasses = isDark
-    ? "bg-gray-800 text-white border-gray-700"
-    : "bg-white text-gray-900 border-gray-200";
-
   const inputClasses = isDark
-    ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
-    : "bg-white border-gray-300 text-gray-900 placeholder-gray-500 focus:border-blue-500";
+    ? "bg-[#141414] border-[#383838] text-gray-100 placeholder-gray-500 focus:border-blue-500"
+    : "bg-white border-gray-200 text-gray-900 placeholder-gray-400 focus:border-blue-500";
 
-  const hoverClasses = isDark ? "hover:bg-gray-700" : "hover:bg-gray-50";
   const goToPage = (newPage) => {
-    if (newPage < 0) return;
-    if (newPage >= totalPages) return;
-    setPage(newPage);
+    if (newPage < 1 || newPage > totalPages || newPage === page) return;
+    fetchPaginatedIssues(newPage);
+  };
+
+  // Generate clean pagination range
+  const getPageNumbers = () => {
+    const pages = [];
+    const maxVisible = 5;
+    let start = Math.max(1, page - 2);
+    let end = Math.min(totalPages, start + maxVisible - 1);
+
+    if (end - start < maxVisible - 1) {
+      start = Math.max(1, end - maxVisible + 1);
+    }
+
+    for (let i = start; i <= end; i++) {
+      pages.push(i);
+    }
+    return pages;
   };
 
   return (
-    <div className={`rounded-xl border shadow-sm ${baseClasses} transition-colors duration-300`}>
-      {/* Header */}
-      <div className={`p-6 border-b ${isDark ? "border-gray-700" : "border-gray-200"}`}>
-        <div className="flex justify-between items-start mb-4">
+    <div
+      className={`rounded-2xl border transition-colors ${
+        isDark ? "bg-[#1E1E1E] border-[#333333] text-gray-100" : "bg-white border-gray-200 text-gray-900 shadow-sm"
+      }`}
+    >
+      {/* ── Header ── */}
+      <div className={`px-6 pt-6 pb-5 border-b ${isDark ? "border-[#333333]" : "border-gray-100"}`}>
+        <div className="flex items-center justify-between mb-5">
           <div>
-            <h2 className="text-2xl font-bold mb-2">Issues Management Center</h2>
-            <p className={`${isDark ? "text-gray-400" : "text-gray-600"}`}>
-              Track, assign, and resolve civic issues efficiently
+            <h2 className="text-xl font-bold tracking-tight">Issues Management</h2>
+            <p className={`text-xs mt-1 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+              Displaying server-paginated civic reports ({totalCount} total issues)
             </p>
           </div>
+          <button
+            onClick={() => fetchPaginatedIssues(page)}
+            className={`p-2.5 rounded-xl border transition-all ${
+              isDark
+                ? "border-[#3E3E3E] bg-[#262626] text-gray-300 hover:text-white hover:bg-[#303030]"
+                : "border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-50 shadow-sm"
+            }`}
+            title="Refresh current page"
+          >
+            <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
+          </button>
+        </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => fetchData()}
-              className={`p-2 rounded-lg ${hoverClasses} transition-colors duration-200`}
-              title="Refresh Data"
-            >
-              <RefreshCw size={20} className={isDark ? "text-gray-400" : "text-gray-600"} onClick={() => fetchData()} />
-            </button>
-
+        {/* ── Summary Stats ── */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+          <div
+            className={`px-4 py-3 rounded-xl border ${
+              isDark ? "bg-amber-500/10 border-amber-500/20" : "bg-amber-50/80 border-amber-100"
+            }`}
+          >
+            <div className={`text-xs font-semibold uppercase tracking-wider ${isDark ? "text-amber-400" : "text-amber-700"}`}>
+              Pending
+            </div>
+            <div className={`text-xl font-bold mt-0.5 ${isDark ? "text-amber-300" : "text-amber-800"}`}>
+              {stats.pending}
+            </div>
+          </div>
+          <div
+            className={`px-4 py-3 rounded-xl border ${
+              isDark ? "bg-blue-500/10 border-blue-500/20" : "bg-blue-50/80 border-blue-100"
+            }`}
+          >
+            <div className={`text-xs font-semibold uppercase tracking-wider ${isDark ? "text-blue-400" : "text-blue-700"}`}>
+              In Progress
+            </div>
+            <div className={`text-xl font-bold mt-0.5 ${isDark ? "text-blue-300" : "text-blue-800"}`}>
+              {stats.inprogress}
+            </div>
+          </div>
+          <div
+            className={`px-4 py-3 rounded-xl border ${
+              isDark ? "bg-emerald-500/10 border-emerald-500/20" : "bg-emerald-50/80 border-emerald-100"
+            }`}
+          >
+            <div className={`text-xs font-semibold uppercase tracking-wider ${isDark ? "text-emerald-400" : "text-emerald-700"}`}>
+              Resolved
+            </div>
+            <div className={`text-xl font-bold mt-0.5 ${isDark ? "text-emerald-300" : "text-emerald-800"}`}>
+              {stats.resolved}
+            </div>
           </div>
         </div>
 
-        {/* Filters */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+        {/* ── Filters & Search ── */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="lg:col-span-2">
-            <label className={`block text-sm font-medium mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-              Search Issues
-            </label>
             <div className="relative">
-              <Search size={16} className={`absolute left-3 top-3 ${isDark ? "text-gray-400" : "text-gray-500"}`} />
+              <Search
+                size={15}
+                className={`absolute left-3.5 top-1/2 -translate-y-1/2 ${
+                  isDark ? "text-gray-500" : "text-gray-400"
+                }`}
+              />
               <input
                 type="text"
-                placeholder="Search by title, description, or location..."
-                value={filters.search}
-                onChange={e => setFilters({ ...filters, search: e.target.value })}
-                className={`w-full pl-10 pr-3 py-2 rounded-lg border ${inputClasses} focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors duration-200`}
+                placeholder="Search by title, description, employee, address..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                className={`w-full pl-9 pr-3.5 py-2.5 text-sm rounded-xl border focus:outline-none focus:ring-2 focus:ring-blue-500/20 ${inputClasses}`}
               />
             </div>
           </div>
 
-          <div>
-            <label className={`block text-sm font-medium mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>Status</label>
-            <select
-              value={statusFilter}
-              onChange={e => setStatusFilter(e.target.value)}
-              className={`w-full px-3 py-2 rounded-lg border ${inputClasses} focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors duration-200`}
-            >
-              <option value="all">All Status</option>
-              <option value="pending">Pending</option>
-              <option value="inprogress">In Progress</option>
-              <option value="resolved">Resolved</option>
-            </select>
-          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className={`w-full px-3 py-2.5 text-sm rounded-xl border focus:outline-none focus:ring-2 focus:ring-blue-500/20 ${inputClasses}`}
+          >
+            <option value="all">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="inprogress">In Progress</option>
+            <option value="resolved">Resolved</option>
+          </select>
 
-          <div>
-            <label className={`block text-sm font-medium mb-2 ${isDark ? "text-gray-300" : "text-gray-700"}`}>Category</label>
-            <select
-              value={categoryFilter}
-              onChange={e => setCategoryFilter(e.target.value)}
-              className={`w-full px-3 py-2 rounded-lg border ${inputClasses} focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors duration-200`}
-            >
-              <option value="all">All Categories</option>
-              {categories.map(cat => (
-                <option key={cat} value={cat.toLowerCase()}>{cat}</option>
-              ))}
-            </select>
-          </div>
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className={`w-full px-3 py-2.5 text-sm rounded-xl border focus:outline-none focus:ring-2 focus:ring-blue-500/20 ${inputClasses}`}
+          >
+            <option value="all">All Categories</option>
+            {categories.map((cat) => (
+              <option key={cat} value={cat.toLowerCase()}>
+                {cat}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
-      {/* Table */}
 
+      {/* ── Issues Table ── */}
       <div className="overflow-x-auto">
-        {loading ? <Spinner /> : (
+        {loading ? (
+          <Spinner />
+        ) : (
+          <>
+            {/* Table Header */}
+            <div
+              className={`hidden sm:grid grid-cols-12 gap-4 px-6 py-3 text-xs font-semibold uppercase tracking-wider ${
+                isDark
+                  ? "bg-[#181818] text-gray-400 border-b border-[#2E2E2E]"
+                  : "bg-gray-50 text-gray-500 border-b border-gray-100"
+              }`}
+            >
+              <div className="col-span-5">Issue Details</div>
+              <div className="col-span-2">Status</div>
+              <div className="col-span-2">Category</div>
+              <div className="col-span-2">Reports</div>
+              <div className="col-span-1 text-right">Actions</div>
+            </div>
 
-          <table className="w-full">
-            <thead className={`${isDark ? "bg-gray-700" : "bg-gray-50"}`}>
-              <tr>
-                <th className="px-6 py-4 text-left text-sm font-semibold">Issue Details</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold">Status</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold">Category</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold">Actions</th>
+            {/* Issue Rows */}
+            {issues.length === 0 ? (
+              <div
+                className={`px-6 py-16 text-center text-sm ${
+                  isDark ? "text-gray-400" : "text-gray-500"
+                }`}
+              >
+                No issues found matching your filters.
+              </div>
+            ) : (
+              <div className={`divide-y ${isDark ? "divide-[#2E2E2E]" : "divide-gray-100"}`}>
+                {issues.map((issue) => {
+                  const statusInfo = getStatusInfo(issue.status);
+                  const StatusIcon = statusInfo.icon;
 
-              </tr>
-            </thead>
-
-            <tbody>
-              {paginatedIssues.map(issue => {
-                const statusInfo = getStatusInfo(issue.status);
-                const StatusIcon = statusInfo.icon;
-
-                return (
-                  <tr
-                    key={issue._id}
-                    className={`border-b ${isDark ? "border-gray-700" : "border-gray-200"} ${hoverClasses} transition-colors duration-200 cursor-pointer`}
-                  >
-                    <td className="px-6 py-4" onClick={() => setSelectedIssue(issue)}
+                  return (
+                    <div
+                      key={issue._id}
+                      onClick={() => setSelectedIssue(issue)}
+                      className={`grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 px-6 py-4 items-center cursor-pointer transition-colors ${
+                        isDark ? "hover:bg-[#262626]" : "hover:bg-gray-50/80"
+                      }`}
                     >
-                      <div className="space-y-1">
-                        <h3 className="font-semibold text-blue-600 hover:text-blue-700 transition-colors cursor-pointer">{issue.title}</h3>
-                        {issue.description && <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-600"} line-clamp-2 w-40`}>{issue.description}</p>}
-                        {issue.location_address && <div className={`flex items-center gap-1 text-xs ${isDark ? "text-gray-500" : "text-gray-500"}`}><MapPin size={12} /><span>{issue.location_address}</span></div>}
-                        <div className={`flex items-center gap-1 text-xs ${isDark ? "text-gray-500" : "text-gray-500"}`}><Calendar size={12} /><span>#{issue._id?.slice(-5)} • {issue.createdAt ? new Date(issue.createdAt).toLocaleDateString() : "Unknown"}</span></div>
+                      {/* Issue Details */}
+                      <div className="sm:col-span-5 min-w-0">
+                        <h3
+                          className={`text-sm font-semibold truncate ${
+                            isDark ? "text-gray-100" : "text-gray-900"
+                          }`}
+                        >
+                          {issue.title}
+                        </h3>
+                        {issue.description && (
+                          <p
+                            className={`text-xs mt-1 line-clamp-1 ${
+                              isDark ? "text-gray-400" : "text-gray-500"
+                            }`}
+                          >
+                            {issue.description}
+                          </p>
+                        )}
+                        <div className="flex items-center gap-3 mt-1.5">
+                          {issue.address && (
+                            <div
+                              className={`flex items-center gap-1 text-[11px] ${
+                                isDark ? "text-gray-400" : "text-gray-500"
+                              }`}
+                            >
+                              <MapPin size={11} className="opacity-70 flex-shrink-0" />
+                              <span className="truncate max-w-[160px]">{issue.address}</span>
+                            </div>
+                          )}
+                          <div
+                            className={`flex items-center gap-1 text-[11px] ${
+                              isDark ? "text-gray-400" : "text-gray-500"
+                            }`}
+                          >
+                            <Calendar size={11} className="opacity-70 flex-shrink-0" />
+                            <span>
+                              #{issue._id?.slice(-5)} ·{" "}
+                              {issue.createdAt
+                                ? new Date(issue.createdAt).toLocaleDateString()
+                                : "Unknown"}
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                    </td>
 
-                    <td className="px-6 py-4">
-                      <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium border ${statusInfo.bgColor} ${statusInfo.color} ${statusInfo.borderColor}`}>
-                        <StatusIcon size={14} /> {statusInfo.label}
-                        {/* Show "Task Finished" tag if inprogress and assigned_employee_finished */}
-                        {issue.status === "inprogress" && issue.assigned_employee_finished && (
-                          <span className="ml-2 px-2 py-0.5 text-xs font-semibold bg-green-200 text-green-800 rounded-full">
-                            Task Finished
+                      {/* Status */}
+                      <div className="sm:col-span-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md border ${
+                            statusInfo.bgColor
+                          } ${statusInfo.borderColor} ${statusInfo.color}`}
+                        >
+                          <StatusIcon size={12} />
+                          {statusInfo.label}
+                        </span>
+                      </div>
+
+                      {/* Category */}
+                      <div className="sm:col-span-2">
+                        <span
+                          className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-md border ${
+                            isDark
+                              ? "bg-[#2A2A2A] border-[#3E3E3E] text-gray-300"
+                              : "bg-gray-100 border-gray-200 text-gray-700"
+                          }`}
+                        >
+                          <Tag size={10} className="opacity-70" />
+                          {issue.category}
+                        </span>
+                      </div>
+
+                      {/* Reports */}
+                      <div className="sm:col-span-2">
+                        {issue.report_count > 1 ? (
+                          <span
+                            className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md border ${
+                              isDark
+                                ? "bg-amber-500/15 border-amber-500/30 text-amber-300"
+                                : "bg-amber-50 border-amber-200 text-amber-800"
+                            }`}
+                          >
+                            ⚡ {issue.report_count} reports
+                          </span>
+                        ) : (
+                          <span className={`text-xs ${isDark ? "text-gray-500" : "text-gray-400"}`}>
+                            1 report
                           </span>
                         )}
                       </div>
-                    </td>
 
-
-                    <td className="px-6 py-4">
-                      <span className="text-sm font-medium">{issue.category}</span>
-                    </td>
-
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-1">
+                      {/* Actions */}
+                      <div
+                        className="sm:col-span-1 flex items-center justify-end gap-1.5"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         {issue.status === "pending" && (
                           <button
-                            onClick={e => {
-                              e.stopPropagation();
+                            onClick={() => {
                               setModalIssue(issue);
+                              setSelectedDept("");
+                              setSelectedEmployee("");
                             }}
-                            className="p-1 rounded hover:bg-blue-100 text-blue-600 transition-colors duration-200"
-                            title="Start Progress"
+                            title="Assign to employee"
+                            className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors"
                           >
-                            <Play size={16} />
+                            Assign
                           </button>
                         )}
 
                         {issue.status === "inprogress" && (
                           <button
-                            onClick={e => {
-                              e.stopPropagation();
-                              handleChangeStatus(issue);
-                            }}
-                            className="p-1 rounded hover:bg-green-100 text-green-600 transition-colors duration-200"
-                            title="Mark Resolved"
+                            onClick={() => handleChangeStatus(issue)}
+                            title="Resolve issue"
+                            className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
                           >
-                            <CheckCircle size={16} color="yellow" />
+                            Resolve
                           </button>
                         )}
 
                         {issue.status === "resolved" && (
-                          <CheckCircle size={18} color="green" />
+                          <span className="text-emerald-500" title="Completed">
+                            <CheckCircle size={18} />
+                          </span>
                         )}
                       </div>
-                    </td>
-                  </tr>
-                );
-              })}
-
-
-            </tbody>
-          </table>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </>
         )}
 
+        {/* ── Assign Modal ── */}
         {modalIssue && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
             <div
-              className={`p-6 rounded-lg w-96 shadow-lg ${isDark ? "bg-gray-700 text-white" : "bg-white text-gray-900"
-                }`}
-
+              className={`w-full max-w-md rounded-2xl shadow-2xl border overflow-hidden ${
+                isDark ? "bg-[#1E1E1E] border-[#333333] text-gray-100" : "bg-white border-gray-200 text-gray-900"
+              }`}
             >
-              <h2 className="text-lg font-semibold mb-4 text-center">
-                Assign Department & Employee
-              </h2>
-
-              {/* Department Dropdown */}
-              <label className="block text-sm mb-2 font-medium">Department</label>
-              <select
-                value={selectedDept}
-                onChange={(e) => handleDepartmentChange(e.target.value)}
-                className={`w-full px-3 py-2 text-sm rounded border ${inputClasses}`}
+              {/* Modal Header */}
+              <div
+                className={`flex items-center justify-between px-5 py-4 border-b ${
+                  isDark ? "border-[#333333] bg-[#1E1E1E]" : "border-gray-100 bg-white"
+                }`}
               >
-                <option value="">Select Department</option>
-                {Departments.map((d) => (
-                  <option key={d.name} value={d.name}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-
-              {/* Employee Dropdown (visible after department selection) */}
-              {selectedDept && (
-                <>
-                  <label className="block text-sm mt-4 mb-2 font-medium">
-                    Assign Employee
-                  </label>
-                  <select
-                    value={selectedEmployee}
-                    onChange={(e) => setSelectedEmployee(e.target.value)}
-                    className={`w-full px-3 py-2 text-sm rounded border ${inputClasses}`}
-                  >
-                    <option value="">Select Employee</option>
-                    {Departments.find((d) =>
-                      d.name.toLowerCase().includes(selectedDept.toLowerCase())
-                    )?.employees?.map((emp) => (
-                      <option key={emp._id} value={emp.name}>
-                        {emp.name}
-                      </option>
-                    ))}
-                  </select>
-                </>
-              )}
-
-              {/* Buttons */}
-              <div className="flex justify-end mt-6 gap-3">
+                <div>
+                  <h2 className="text-base font-semibold tracking-tight">Assign Issue</h2>
+                  <p className={`text-xs mt-0.5 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                    Select department & employee
+                  </p>
+                </div>
                 <button
                   onClick={() => {
                     setInProgressLoading(false);
@@ -475,44 +572,170 @@ export default function IssuesList({ issues: initialIssues, dept: dept }) {
                     setSelectedDept("");
                     setSelectedEmployee("");
                   }}
-                  className={`px-4 py-2 rounded-lg border ${isDark ? 'border-red-600 bg-red-600 hover:bg-red-400 text-white-700' : 'border-gray-400 hover:bg-gray-200 text-gray-700 '} `}
+                  className={`p-1.5 rounded-lg transition-colors ${
+                    isDark ? "text-gray-400 hover:text-white hover:bg-[#2A2A2A]" : "text-gray-400 hover:text-gray-900 hover:bg-gray-100"
+                  }`}
                 >
-                  Cancel
+                  <X size={16} />
                 </button>
+              </div>
 
-                <button
-                  onClick={async () => {
-                    setInProgressLoading(true);
-                    await handleAssign();
-                    setInProgressLoading(false);
-                  }}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg"
-                >
-                  {InProgressLoading?<SmallSpinner/>: "Set In Progress"}
-                </button>
+              {/* Modal Issue Preview */}
+              <div
+                className={`mx-5 mt-4 px-4 py-3 rounded-lg border ${
+                  isDark ? "bg-[#262626] border-[#383838]" : "bg-gray-50 border-gray-200"
+                }`}
+              >
+                <p className="text-sm font-medium truncate">{modalIssue.title}</p>
+                <p className={`text-xs mt-1 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                  #{modalIssue._id?.slice(-5)} · {modalIssue.category}
+                </p>
+              </div>
+
+              {/* Modal Body */}
+              <div className="px-5 pt-4 pb-5 space-y-4">
+                {/* Department Dropdown */}
+                <div>
+                  <label className={`block text-xs font-semibold uppercase tracking-wider mb-1.5 ${isDark ? "text-gray-400" : "text-gray-600"}`}>
+                    <Building2 size={12} className="inline mr-1 -mt-0.5" />
+                    Department
+                  </label>
+                  <select
+                    value={selectedDept}
+                    onChange={(e) => handleDepartmentChange(e.target.value)}
+                    className={`w-full px-3 py-2.5 text-sm rounded-lg border focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${inputClasses}`}
+                  >
+                    <option value="">Select Department</option>
+                    {Departments.map((d) => (
+                      <option key={d.name} value={d.name}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Employee Dropdown */}
+                {selectedDept && (
+                  <div>
+                    <label className={`block text-xs font-semibold uppercase tracking-wider mb-1.5 ${isDark ? "text-gray-400" : "text-gray-600"}`}>
+                      <UserCheck size={12} className="inline mr-1 -mt-0.5" />
+                      Assign Employee
+                    </label>
+                    <select
+                      value={selectedEmployee}
+                      onChange={(e) => setSelectedEmployee(e.target.value)}
+                      className={`w-full px-3 py-2.5 text-sm rounded-lg border focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${inputClasses}`}
+                    >
+                      <option value="">Select Employee</option>
+                      {Departments.find((d) =>
+                        d.name.toLowerCase().includes(selectedDept.toLowerCase())
+                      )?.employees?.map((emp) => (
+                        <option key={emp._id} value={emp.name}>
+                          {emp.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {/* Buttons */}
+                <div className="flex gap-3 pt-2">
+                  <button
+                    onClick={() => {
+                      setInProgressLoading(false);
+                      setModalIssue(null);
+                      setSelectedDept("");
+                      setSelectedEmployee("");
+                    }}
+                    className={`flex-1 px-4 py-2.5 text-sm font-semibold rounded-lg border transition-colors ${
+                      isDark
+                        ? "border-[#3E3E3E] bg-[#262626] text-gray-200 hover:bg-[#303030]"
+                        : "border-gray-300 text-gray-700 hover:bg-gray-50"
+                    }`}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={async () => {
+                      setInProgressLoading(true);
+                      await handleAssign();
+                      setInProgressLoading(false);
+                    }}
+                    disabled={InProgressLoading}
+                    className="flex-1 px-4 py-2.5 text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                  >
+                    {InProgressLoading ? <SmallSpinner /> : "Assign & Start"}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* Pagination */}
-        <div className="flex justify-center items-center gap-2 mt-4">
-          <button onClick={() => goToPage(page - 1)} className={`px-3 py-1 rounded-md border ${isDark ? "bg-[#1f1f1f] border-gray-700 text-gray-200" : "bg-white border-gray-300 text-gray-800"}`} disabled={page === 0}>Prev</button>
-          {Array.from({ length: totalPages }, (_, i) => (
-            <button key={i + 1} onClick={() => goToPage(i)} className={`px-3 py-1 rounded-md border ${page === i ? isDark ? "bg-[#4b4b4b] border-gray-700 text-white" : "bg-gray-300 border-gray-300 text-gray-800" : isDark ? "bg-[#1f1f1f] border-gray-700 text-gray-200" : "bg-white border-gray-300 text-gray-800"}`}>
-              {i + 1}
-            </button>
-          ))}
-          <button onClick={() => goToPage(page + 1)} className={`px-3 py-1 rounded-md border ${isDark ? "bg-[#1f1f1f] border-gray-700 text-gray-200" : "bg-white border-gray-300 text-gray-800"}`} disabled={page === totalPages - 1}>Next</button>
-        </div>
+        {/* ── Server-Side Pagination Bar ── */}
+        {totalPages > 1 && (
+          <div
+            className={`flex flex-col sm:flex-row items-center justify-between gap-3 px-6 py-4 border-t ${
+              isDark ? "border-[#2E2E2E]" : "border-gray-100"
+            }`}
+          >
+            <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+              Showing {(page - 1) * rowsPerPage + 1}–{Math.min(page * rowsPerPage, totalCount)} of {totalCount} issues
+            </p>
 
-        {/* Issue Modal */}
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => goToPage(page - 1)}
+                disabled={page === 1 || loading}
+                className={`p-2 rounded-lg border transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
+                  isDark
+                    ? "border-[#3E3E3E] bg-[#262626] text-gray-300 hover:bg-[#303030] hover:text-white"
+                    : "border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                }`}
+                title="Previous Page"
+              >
+                <ChevronLeft size={14} />
+              </button>
+
+              {getPageNumbers().map((pNum) => (
+                <button
+                  key={pNum}
+                  onClick={() => goToPage(pNum)}
+                  disabled={loading}
+                  className={`min-w-[32px] h-8 text-xs font-semibold rounded-lg border transition-all ${
+                    page === pNum
+                      ? "bg-blue-600 border-blue-600 text-white shadow-sm"
+                      : isDark
+                      ? "border-[#3E3E3E] bg-[#262626] text-gray-300 hover:bg-[#303030] hover:text-white"
+                      : "border-gray-200 text-gray-600 hover:bg-gray-50"
+                  }`}
+                >
+                  {pNum}
+                </button>
+              ))}
+
+              <button
+                onClick={() => goToPage(page + 1)}
+                disabled={page === totalPages || loading}
+                className={`p-2 rounded-lg border transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
+                  isDark
+                    ? "border-[#3E3E3E] bg-[#262626] text-gray-300 hover:bg-[#303030] hover:text-white"
+                    : "border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                }`}
+                title="Next Page"
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Issue Detail Modal */}
         <IssueModal
           issue={selectedIssue}
           onClose={() => setSelectedIssue(null)}
-          departments={departments}
+          departments={Departments}
         />
-
       </div>
     </div>
   );

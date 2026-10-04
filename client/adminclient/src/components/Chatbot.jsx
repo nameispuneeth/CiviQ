@@ -7,43 +7,70 @@ import {
   describeSpeechError,
   isSpeechSupported,
 } from "../lib/speech";
+import {
+  MessageSquare,
+  X,
+  Send,
+  Mic,
+  MicOff,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  GripHorizontal,
+  Bot,
+  Sparkles,
+} from "lucide-react";
 
 export default function Chatbot() {
   const { isDark } = useContext(ThemeContext);
   const [user, setUser] = useState(getUser);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [position, setPosition] = useState(null); // { x, y } in px, or null for default docked position
+  const [isDragging, setIsDragging] = useState(false);
+
   const [messages, setMessages] = useState([
-    { from: "bot", text: "👋 Hi! Need help reporting or tracking an issue?" },
+    {
+      from: "bot",
+      text: "👋 **Hello Admin!** I'm your **CiviQ Assistant**.\n\nHow can I help you manage the civic platform or municipal workflows today?",
+    },
   ]);
   const [input, setInput] = useState("");
-  const [listening, setListening] = useState(false);
+
   const listRef = useRef(null);
   const inputRef = useRef(null);
   const recognizerRef = useRef(null);
+  const windowRef = useRef(null);
+  const dragRef = useRef({ startX: 0, startY: 0, initialPosX: 0, initialPosY: 0 });
+
   const speechSupported = isSpeechSupported();
+  const MAX_INPUT_HEIGHT = 120;
 
-  // Grow the composer with its content, up to a ceiling. Driven off `input`
-  // rather than onChange so dictated text resizes the box too — the mic writes
-  // straight to state without ever firing a change event.
-  const MAX_INPUT_HEIGHT = 128;
+  // Quick suggestion prompts for Admin
+  const quickPrompts = [
+    "Department workflow procedures",
+    "How are issue priorities calculated?",
+    "Resolution guidelines for civic grievances",
+  ];
 
+  // Composer auto-height adjustment
   useEffect(() => {
     const box = inputRef.current;
     if (!box) return;
-
-    box.style.height = "auto"; // shrink first, or it can only ever get taller
+    box.style.height = "auto";
     box.style.height = `${Math.min(box.scrollHeight, MAX_INPUT_HEIGHT)}px`;
   }, [input, open]);
 
+  // Scroll to bottom on new messages
   useEffect(() => {
     if (listRef.current) {
       listRef.current.scrollTop = listRef.current.scrollHeight;
     }
-  }, [messages, open]);
+  }, [messages, loading, open]);
 
-  // A login in another tab fires `storage`; a logout in this tab has to call
-  // this itself, so re-check whenever the chat is opened as well.
+  // Sync auth state
   useEffect(() => {
     const sync = () => setUser(getUser());
     window.addEventListener("storage", sync);
@@ -54,26 +81,104 @@ export default function Chatbot() {
     if (open) setUser(getUser());
   }, [open]);
 
-  // Recognition holds the microphone open, so it has to be torn down when the
-  // component unmounts or the panel closes — otherwise the browser keeps
-  // showing the recording indicator on a chat the user already dismissed.
+  // Cleanup speech recognizer
   useEffect(() => {
     if (!open && recognizerRef.current) recognizerRef.current.abort();
   }, [open]);
 
   useEffect(() => () => recognizerRef.current?.abort(), []);
 
+  // Handle window drag
+  const handleDragStart = (e) => {
+    if (e.target.closest("button") || e.target.closest("a") || e.target.closest("textarea")) {
+      return;
+    }
+
+    const clientX = e.type.includes("touch") ? e.touches[0].clientX : e.clientX;
+    const clientY = e.type.includes("touch") ? e.touches[0].clientY : e.clientY;
+
+    const rect = windowRef.current ? windowRef.current.getBoundingClientRect() : null;
+    const curX = position ? position.x : (rect ? rect.left : window.innerWidth - 400);
+    const curY = position ? position.y : (rect ? rect.top : window.innerHeight - 600);
+
+    dragRef.current = {
+      startX: clientX,
+      startY: clientY,
+      initialPosX: curX,
+      initialPosY: curY,
+    };
+    setIsDragging(true);
+  };
+
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      if (!isDragging) return;
+      const clientX = e.type.includes("touch") ? e.touches[0].clientX : e.clientX;
+      const clientY = e.type.includes("touch") ? e.touches[0].clientY : e.clientY;
+
+      const deltaX = clientX - dragRef.current.startX;
+      const deltaY = clientY - dragRef.current.startY;
+
+      const widgetWidth = windowRef.current?.offsetWidth || 380;
+      const widgetHeight = windowRef.current?.offsetHeight || 560;
+
+      const newX = Math.min(
+        Math.max(12, dragRef.current.initialPosX + deltaX),
+        window.innerWidth - widgetWidth - 12
+      );
+      const newY = Math.min(
+        Math.max(12, dragRef.current.initialPosY + deltaY),
+        window.innerHeight - widgetHeight - 12
+      );
+
+      setPosition({ x: newX, y: newY });
+    };
+
+    const handleMouseUp = () => {
+      if (isDragging) setIsDragging(false);
+    };
+
+    if (isDragging) {
+      window.addEventListener("mousemove", handleMouseMove);
+      window.addEventListener("mouseup", handleMouseUp);
+      window.addEventListener("touchmove", handleMouseMove, { passive: false });
+      window.addEventListener("touchend", handleMouseUp);
+    }
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+      window.removeEventListener("touchmove", handleMouseMove);
+      window.removeEventListener("touchend", handleMouseUp);
+    };
+  }, [isDragging]);
+
+  // Adjust on screen resize
+  useEffect(() => {
+    const handleResize = () => {
+      if (!position || !windowRef.current) return;
+      const widgetWidth = windowRef.current.offsetWidth || 380;
+      const widgetHeight = windowRef.current.offsetHeight || 560;
+      setPosition((prev) => {
+        if (!prev) return null;
+        return {
+          x: Math.min(Math.max(12, prev.x), window.innerWidth - widgetWidth - 12),
+          y: Math.min(Math.max(12, prev.y), window.innerHeight - widgetHeight - 12),
+        };
+      });
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [position]);
+
   const toggleListening = () => {
     if (listening) {
-      recognizerRef.current?.stop(); // stop() keeps the final result; abort() discards it
+      recognizerRef.current?.stop();
       return;
     }
 
     const recognizer = createRecognizer();
     if (!recognizer) return;
 
-    // Every result so far, concatenated: `results` accumulates across the
-    // session and the last entries are interim until `isFinal` flips.
     recognizer.onresult = (event) => {
       setInput(
         Array.from(event.results)
@@ -83,8 +188,6 @@ export default function Chatbot() {
     };
 
     recognizer.onerror = (event) => {
-      // Firing stop() on a session that never heard anything reports "aborted",
-      // which is the expected path rather than something worth surfacing.
       if (event.error !== "aborted") {
         setMessages((prev) => [
           ...prev,
@@ -101,12 +204,13 @@ export default function Chatbot() {
     setListening(true);
   };
 
-  const sendMessage = async () => {
-    if (!input.trim()) return;
+  const handleSendMessage = async (textToSend) => {
+    const query = (textToSend || input).trim();
+    if (!query) return;
 
     if (listening) recognizerRef.current?.abort();
 
-    const userMsg = { from: "user", text: input.trim() };
+    const userMsg = { from: "user", text: query };
     const updatedMessages = [...messages, userMsg];
     setMessages(updatedMessages);
     setInput("");
@@ -146,73 +250,158 @@ export default function Chatbot() {
     }
   };
 
-  const TypingLoader = () => (
-    <div className="flex gap-1 px-3 py-2">
-      {[0, 150, 300].map((d, i) => (
-        <span
-          key={i}
-          className={`w-2 h-2 rounded-full animate-bounce ${
-            isDark ? "bg-gray-400" : "bg-gray-500"
-          }`}
-          style={{ animationDelay: `${d}ms` }}
-        />
-      ))}
-    </div>
-  );
-
-  // Logged out: render nothing at all. The assistant is only useful with the
-  // user's own issue data, and without a login there is none to send.
   if (!user) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
+    <>
       {/* CHAT WINDOW */}
       {open && (
         <div
-          /* A flat w-96 (384px) plus the right-4 offset needs ~400px, so on a
-             narrow phone the panel ran off both edges. Cap it to the viewport
-             minus the gutters, and to a share of the height so the composer is
-             never pushed below the fold. */
-          className={`w-[calc(100vw-2rem)] sm:w-96 h-[70vh] max-h-[520px] mb-4 rounded-2xl shadow-2xl overflow-hidden flex flex-col transform transition-all duration-300 ${
+          ref={windowRef}
+          style={
+            position
+              ? {
+                  position: "fixed",
+                  left: `${position.x}px`,
+                  top: `${position.y}px`,
+                  zIndex: 9999,
+                  userSelect: isDragging ? "none" : "auto",
+                }
+              : undefined
+          }
+          className={`z-50 flex flex-col rounded-2xl shadow-2xl border overflow-hidden ${
+            position
+              ? ""
+              : "fixed bottom-24 right-4 sm:right-6 sm:bottom-24"
+          } ${
+            isExpanded
+              ? "w-[calc(100vw-2rem)] sm:w-[480px] h-[80vh] max-h-[720px]"
+              : "w-[calc(100vw-2rem)] sm:w-[380px] h-[72vh] max-h-[580px] min-h-[440px]"
+          } ${
             isDark
-              ? "bg-[#1c1c1c] text-white"
-              : "bg-white text-gray-900"
+              ? "bg-[#161618] border-neutral-800 text-neutral-100 shadow-[0_16px_48px_rgba(0,0,0,0.6)]"
+              : "bg-white border-neutral-200/80 text-neutral-900 shadow-[0_16px_48px_rgba(0,0,0,0.15)]"
           }`}
         >
-          {/* HEADER */}
-          <div className="px-4 py-3 bg-gradient-to-r from-blue-600 to-cyan-500 text-white">
-            <div className="font-semibold text-lg">CiviQ Assistant</div>
-            <div className="text-xs opacity-90">
-              Smart help for civic issues
+          {/* INTERCOM-STYLE HEADER (DRAG HANDLE) */}
+          <div
+            onMouseDown={handleDragStart}
+            onTouchStart={handleDragStart}
+            className={`px-4 py-3.5 select-none cursor-grab active:cursor-grabbing flex items-center justify-between border-b ${
+              isDark
+                ? "bg-[#1e1e22] border-neutral-800"
+                : "bg-gradient-to-r from-blue-600 via-blue-600 to-indigo-600 text-white border-blue-700"
+            }`}
+          >
+            {/* Left: Avatar & Assistant Info */}
+            <div className="flex items-center gap-3">
+              <div className="relative flex items-center justify-center w-10 h-10 rounded-full bg-white/15 backdrop-blur-sm ring-1 ring-white/20">
+                <Bot className={`w-5 h-5 ${isDark ? "text-blue-400" : "text-white"}`} />
+                {/* Active Indicator Dot */}
+                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-400 border-2 border-white rounded-full"></span>
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5 font-semibold text-sm leading-tight">
+                  <span className={isDark ? "text-white" : "text-white"}>CiviQ Assistant</span>
+                  <Sparkles className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
+                </div>
+                <div className={`text-[11px] font-normal leading-tight mt-0.5 ${
+                  isDark ? "text-neutral-400" : "text-blue-100"
+                }`}>
+                  Admin Knowledge Base • Active
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Window Controls */}
+            <div className="flex items-center gap-1">
+              {/* Drag Handle Icon Hint */}
+              <div
+                title="Drag to move window"
+                className={`p-1.5 rounded-lg opacity-60 hover:opacity-100 transition-opacity ${
+                  isDark ? "text-neutral-400 hover:bg-neutral-800" : "text-white/80 hover:bg-white/10"
+                }`}
+              >
+                <GripHorizontal className="w-4 h-4" />
+              </div>
+
+              {/* Reset Position (visible when moved) */}
+              {position && (
+                <button
+                  onClick={() => setPosition(null)}
+                  title="Snap back to dock"
+                  className={`p-1.5 rounded-lg transition-colors ${
+                    isDark
+                      ? "text-neutral-400 hover:text-white hover:bg-neutral-800"
+                      : "text-white/80 hover:text-white hover:bg-white/10"
+                  }`}
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              )}
+
+              {/* Expand / Compact Toggle */}
+              <button
+                onClick={() => setIsExpanded((prev) => !prev)}
+                title={isExpanded ? "Collapse size" : "Expand size"}
+                className={`p-1.5 rounded-lg transition-colors ${
+                  isDark
+                    ? "text-neutral-400 hover:text-white hover:bg-neutral-800"
+                    : "text-white/80 hover:text-white hover:bg-white/10"
+                }`}
+              >
+                {isExpanded ? (
+                  <Minimize2 className="w-3.5 h-3.5" />
+                ) : (
+                  <Maximize2 className="w-3.5 h-3.5" />
+                )}
+              </button>
+
+              {/* Close Button */}
+              <button
+                onClick={() => setOpen(false)}
+                title="Close chat"
+                className={`p-1.5 rounded-lg transition-colors ${
+                  isDark
+                    ? "text-neutral-400 hover:text-white hover:bg-neutral-800"
+                    : "text-white/80 hover:text-white hover:bg-white/10"
+                }`}
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
           </div>
 
-          {/* MESSAGES */}
+          {/* MESSAGES CONTAINER */}
           <div
             ref={listRef}
-            /* flex-1 instead of a fixed height: the transcript gives up space as
-               the composer grows, so the panel never overflows. min-h-0 is what
-               actually lets a flex child shrink below its content. */
-            className="flex-1 min-h-0 p-4 space-y-3 overflow-y-auto"
+            className={`flex-1 min-h-0 p-4 space-y-3.5 overflow-y-auto ${
+              isDark ? "bg-[#161618]" : "bg-neutral-50/50"
+            }`}
           >
             {messages.map((m, i) => (
               <div
                 key={i}
-                className={`flex ${
+                className={`flex gap-2.5 ${
                   m.from === "user" ? "justify-end" : "justify-start"
                 }`}
               >
+                {/* Bot Avatar Icon next to bot messages */}
+                {m.from !== "user" && (
+                  <div className="flex-shrink-0 w-7 h-7 mt-0.5 rounded-full bg-blue-600/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                    <Bot className="w-4 h-4" />
+                  </div>
+                )}
+
                 <div
-                  className={`px-4 py-2 rounded-2xl text-sm max-w-[80%] shadow ${
+                  className={`px-4 py-2.5 rounded-2xl text-[13.5px] leading-relaxed max-w-[82%] shadow-sm ${
                     m.from === "user"
-                      ? "bg-gradient-to-br from-blue-600 to-blue-500 text-white rounded-br-sm"
+                      ? "bg-gradient-to-r from-blue-600 to-blue-500 text-white rounded-tr-xs"
                       : isDark
-                      ? "bg-[#2a2a2a] text-white rounded-bl-sm"
-                      : "bg-gray-100 text-black rounded-bl-sm"
+                      ? "bg-[#232328] text-neutral-200 border border-neutral-800 rounded-tl-xs"
+                      : "bg-white text-neutral-800 border border-neutral-200/70 rounded-tl-xs"
                   }`}
                 >
-                  {/* Only the bot writes markdown. A user typing "*" should
-                      stay literal rather than turning into emphasis. */}
                   {m.from === "user" ? (
                     m.text
                   ) : (
@@ -222,82 +411,152 @@ export default function Chatbot() {
               </div>
             ))}
 
+            {/* Quick Suggestion Chips on initial view */}
+            {messages.length === 1 && !loading && (
+              <div className="pt-2 pl-9 space-y-1.5">
+                <div className={`text-[11px] font-medium tracking-wide uppercase ${
+                  isDark ? "text-neutral-500" : "text-neutral-400"
+                }`}>
+                  Suggested questions:
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {quickPrompts.map((prompt, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleSendMessage(prompt)}
+                      className={`text-left text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                        isDark
+                          ? "bg-[#202024] border-neutral-700/80 text-neutral-300 hover:border-blue-500 hover:text-white"
+                          : "bg-white border-neutral-200 text-neutral-700 hover:border-blue-500 hover:text-blue-600 hover:shadow-xs"
+                      }`}
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Loading Indicator */}
             {loading && (
-              <div className="flex justify-start">
+              <div className="flex gap-2.5 justify-start">
+                <div className="flex-shrink-0 w-7 h-7 mt-0.5 rounded-full bg-blue-600/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                  <Bot className="w-4 h-4" />
+                </div>
                 <div
-                  className={`rounded-2xl ${
-                    isDark ? "bg-[#2a2a2a]" : "bg-gray-100"
+                  className={`px-4 py-3 rounded-2xl rounded-tl-xs flex items-center gap-1.5 shadow-sm ${
+                    isDark
+                      ? "bg-[#232328] border border-neutral-800"
+                      : "bg-white border border-neutral-200/70"
                   }`}
                 >
-                  <TypingLoader />
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-bounce" style={{ animationDelay: "0ms" }} />
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-bounce" style={{ animationDelay: "150ms" }} />
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-bounce" style={{ animationDelay: "300ms" }} />
                 </div>
               </div>
             )}
           </div>
 
-          {/* INPUT */}
+          {/* INPUT COMPOSER */}
           <div
             className={`p-3 border-t ${
-              isDark ? "border-[#333]" : "border-gray-200"
+              isDark
+                ? "bg-[#18181b] border-neutral-800/90"
+                : "bg-white border-neutral-200/80"
             }`}
           >
-            <div className="flex gap-2">
-              <input
+            <div
+              className={`flex items-end gap-2 p-1.5 rounded-xl border ${
+                isDark
+                  ? "bg-[#222226] border-neutral-700/80 focus-within:border-blue-500/80 focus-within:ring-1 focus-within:ring-blue-500/30"
+                  : "bg-neutral-50 border-neutral-200 focus-within:border-blue-500 focus-within:bg-white focus-within:ring-1 focus-within:ring-blue-500/20"
+              }`}
+            >
+              <textarea
+                ref={inputRef}
+                rows={1}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSendMessage();
+                  }
+                }}
                 placeholder={
-                  listening ? "Listening..." : "Ask about your issue..."
+                  listening ? "Listening to your voice..." : "Type your message..."
                 }
-                className={`flex-1 px-4 py-2 rounded-xl focus:outline-none ${
-                  isDark
-                    ? "bg-[#262626] text-white"
-                    : "bg-gray-50 text-black"
+                className={`flex-1 px-2.5 py-1.5 text-sm bg-transparent resize-none overflow-y-auto leading-relaxed focus:outline-none ${
+                  isDark ? "text-neutral-100 placeholder-neutral-500" : "text-neutral-900 placeholder-neutral-400"
                 }`}
               />
-              {/* Hidden rather than disabled where unsupported (Firefox): a
-                  permanently dead button reads as a bug. */}
+
+              {/* Voice Input Button */}
               {speechSupported && (
                 <button
                   onClick={toggleListening}
                   disabled={loading}
                   aria-label={listening ? "Stop voice input" : "Start voice input"}
-                  aria-pressed={listening}
-                  title={listening ? "Stop listening" : "Speak your question"}
-                  className={`px-4 rounded-xl transition ${
+                  title={listening ? "Stop listening" : "Voice dictation"}
+                  className={`p-2 rounded-lg ${
                     listening
                       ? "bg-red-500 text-white animate-pulse"
                       : isDark
-                      ? "bg-[#262626] text-gray-300 hover:bg-[#333]"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                      ? "text-neutral-400 hover:text-white hover:bg-neutral-700/60"
+                      : "text-neutral-500 hover:text-neutral-800 hover:bg-neutral-200/60"
                   }`}
                 >
-                  {listening ? "⏹" : "🎤"}
+                  {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                 </button>
               )}
+
+              {/* Send Button */}
               <button
-                onClick={sendMessage}
-                disabled={loading}
-                className={`px-5 rounded-xl text-white transition ${
-                  loading
-                    ? "bg-blue-400"
-                    : "bg-gradient-to-r from-blue-600 to-cyan-500 hover:opacity-90"
+                onClick={() => handleSendMessage()}
+                disabled={loading || !input.trim()}
+                aria-label="Send message"
+                className={`p-2 rounded-lg text-white flex items-center justify-center transition-transform active:scale-95 ${
+                  loading || !input.trim()
+                    ? "bg-neutral-300 dark:bg-neutral-700 cursor-not-allowed opacity-60"
+                    : "bg-blue-600 hover:bg-blue-500 shadow-sm hover:scale-105"
                 }`}
               >
-                ➤
+                <Send className="w-4 h-4" />
               </button>
+            </div>
+
+            {/* Subtle Brand Footer */}
+            <div className="flex items-center justify-center gap-1 mt-2 text-[10px] text-neutral-400 dark:text-neutral-500 select-none">
+              <Sparkles className="w-2.5 h-2.5 text-blue-500" />
+              <span>Powered by CiviQ AI</span>
             </div>
           </div>
         </div>
       )}
 
-      {/* FLOATING BUTTON */}
+      {/* FLOATING LAUNCHER BUTTON (INTERCOM STYLE) */}
       <button
         onClick={() => setOpen((o) => !o)}
-        className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-xl hover:scale-110 transition-transform"
+        aria-label={open ? "Close chat" : "Open chat assistant"}
+        className={`fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50 w-14 h-14 rounded-full flex items-center justify-center shadow-xl transition-transform duration-150 hover:scale-110 active:scale-95 ${
+          open
+            ? isDark
+              ? "bg-neutral-800 text-white hover:bg-neutral-700 shadow-black/40 ring-2 ring-neutral-700"
+              : "bg-neutral-900 text-white hover:bg-black shadow-black/20 ring-2 ring-neutral-300"
+            : "bg-gradient-to-tr from-blue-600 via-blue-600 to-indigo-600 text-white shadow-blue-500/30 ring-4 ring-blue-500/20"
+        }`}
       >
-        💬
+        {open ? (
+          <X className="w-6 h-6" />
+        ) : (
+          <div className="relative flex items-center justify-center">
+            <MessageSquare className="w-6 h-6" />
+            {/* Pulsing indicator */}
+            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full ring-2 ring-white"></span>
+          </div>
+        )}
       </button>
-    </div>
+    </>
   );
 }

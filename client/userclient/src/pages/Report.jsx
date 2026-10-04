@@ -429,10 +429,15 @@ export default function ReportPage() {
                     key={cat.value}
                     type="button"
                     onClick={() => setFormData(prev => ({ ...prev, category: cat.value }))}
-                    className={`p-3 rounded-lg border text-left transition-all duration-150 ${formData.category === cat.value
-                      ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300"
-                      : `${isDark ? "border-[#404040] bg-[#262626] text-gray-300 hover:border-gray-500" : "border-[#D9D9D9] bg-white text-gray-700 hover:border-gray-300"}`
-                      }`}
+                    className={`p-3 rounded-lg border text-left transition-colors duration-75 active:scale-[0.98] ${
+                      formData.category === cat.value
+                        ? isDark
+                          ? "border-blue-500 bg-blue-950/40 text-blue-300 ring-1 ring-blue-500/50"
+                          : "border-blue-500 bg-blue-50 text-blue-700 ring-1 ring-blue-500/40"
+                        : isDark
+                        ? "border-[#404040] bg-[#262626] text-gray-300 hover:border-gray-500"
+                        : "border-[#D9D9D9] bg-white text-gray-700 hover:border-gray-300"
+                    }`}
                   >
                     <div className="text-xl mb-1">{cat.icon}</div>
                     <div className="text-sm font-medium">{cat.label}</div>

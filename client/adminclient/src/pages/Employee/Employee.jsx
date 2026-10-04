@@ -21,6 +21,7 @@ import toast from "react-hot-toast";
 
 import { Modal, Box, Typography, Button, TextField, MenuItem, Tabs, Tab, CircularProgress } from "@mui/material";
 import { ThemeContext } from "../../Context/ThemeContext";
+import { API_BACKEND_URL } from "../../config";
 import {useNavigate} from "react-router-dom"
 
 export default function EmployeeDashboard() {
@@ -43,7 +44,7 @@ export default function EmployeeDashboard() {
       navigate("/login");
       return;
     }
-    const response = await fetch(`${import.meta.env.VITE_APP_API_BACKEND_URL}/api/employee/employeeDetails`, {
+    const response = await fetch(`${API_BACKEND_URL}/api/employee/employeeDetails`, {
       method: "GET",
       headers: {
         'authorization': token,
@@ -93,7 +94,7 @@ export default function EmployeeDashboard() {
   setModalLoading(true);
   try {
     const token = localStorage.getItem("token") || sessionStorage.getItem("token");
-    const response = await fetch(`${import.meta.env.VITE_APP_API_BACKEND_URL}/api/employee/EmployeeFinishedIssue/${issueId}`, {
+    const response = await fetch(`${API_BACKEND_URL}/api/employee/EmployeeFinishedIssue/${issueId}`, {
       method: "GET",
       headers: {
         'authorization': token,

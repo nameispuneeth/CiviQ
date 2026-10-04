@@ -2,6 +2,7 @@ import React, { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { ThemeContext } from "../../Context/ThemeContext";
 import toast from "react-hot-toast";
+import SEO from "../../components/SEO";
 
 export default function SignUp() {
   const { isDark,toggleTheme } = useContext(ThemeContext);
@@ -47,6 +48,11 @@ export default function SignUp() {
         isDark ? "bg-gray-900" : "bg-gray-100"
       }`}
     >
+      <SEO
+        title="Citizen Registration"
+        description="Create your free CiviQ citizen account to start reporting municipal issues, tracking resolutions, and building cleaner, safer neighborhoods."
+        path="/signup"
+      />
       <div
         className={`rounded-2xl shadow-xl w-96 p-8 relative overflow-hidden ${
           isDark ? "bg-gray-800 text-gray-100" : "bg-white text-gray-800"

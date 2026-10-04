@@ -415,7 +415,7 @@ export default function IssuesList({ dept: dept = [] }) {
                       {/* Issue Details */}
                       <div className="sm:col-span-5 min-w-0">
                         <h3
-                          className={`text-sm font-semibold truncate ${
+                          className={`text-base font-semibold truncate ${
                             isDark ? "text-gray-100" : "text-gray-900"
                           }`}
                         >
@@ -423,35 +423,38 @@ export default function IssuesList({ dept: dept = [] }) {
                         </h3>
                         {issue.description && (
                           <p
-                            className={`text-xs mt-1 line-clamp-1 ${
+                            className={`text-sm mt-0.5 line-clamp-1 ${
                               isDark ? "text-gray-400" : "text-gray-500"
                             }`}
                           >
                             {issue.description}
                           </p>
                         )}
-                        <div className="flex items-center gap-3 mt-1.5">
+                        <div className="flex items-center gap-3.5 mt-2">
                           {issue.address && (
                             <div
-                              className={`flex items-center gap-1 text-[11px] ${
+                              className={`flex items-center gap-1 text-xs ${
                                 isDark ? "text-gray-400" : "text-gray-500"
                               }`}
                             >
-                              <MapPin size={11} className="opacity-70 flex-shrink-0" />
-                              <span className="truncate max-w-[160px]">{issue.address}</span>
+                              <MapPin size={13} className="opacity-75 flex-shrink-0" />
+                              <span className="truncate max-w-[170px]">{issue.address}</span>
                             </div>
                           )}
                           <div
-                            className={`flex items-center gap-1 text-[11px] ${
+                            className={`flex items-center gap-1 text-xs ${
                               isDark ? "text-gray-400" : "text-gray-500"
                             }`}
                           >
-                            <Calendar size={11} className="opacity-70 flex-shrink-0" />
+                            <Calendar size={13} className="opacity-75 flex-shrink-0" />
                             <span>
-                              #{issue._id?.slice(-5)} ·{" "}
                               {issue.createdAt
-                                ? new Date(issue.createdAt).toLocaleDateString()
-                                : "Unknown"}
+                                ? new Date(issue.createdAt).toLocaleDateString("en-US", {
+                                    month: "short",
+                                    day: "numeric",
+                                    year: "numeric",
+                                  })
+                                : "Unknown date"}
                             </span>
                           </div>
                         </div>
@@ -586,9 +589,9 @@ export default function IssuesList({ dept: dept = [] }) {
                   isDark ? "bg-[#262626] border-[#383838]" : "bg-gray-50 border-gray-200"
                 }`}
               >
-                <p className="text-sm font-medium truncate">{modalIssue.title}</p>
-                <p className={`text-xs mt-1 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-                  #{modalIssue._id?.slice(-5)} · {modalIssue.category}
+                <p className="text-sm font-semibold truncate">{modalIssue.title}</p>
+                <p className={`text-xs mt-1 font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+                  Category: <span className="font-semibold text-blue-500">{modalIssue.category}</span>
                 </p>
               </div>
 

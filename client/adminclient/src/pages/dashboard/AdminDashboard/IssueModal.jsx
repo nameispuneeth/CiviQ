@@ -83,7 +83,7 @@ export default function IssueModal({ issue, onClose }) {
                   isDark ? "text-gray-400" : "text-gray-500"
                 }`}
               >
-                #{issue?._id?.slice(-5)} ·{" "}
+                Reported on{" "}
                 {issue?.createdAt
                   ? new Date(issue.createdAt).toLocaleDateString("en-US", {
                       day: "numeric",

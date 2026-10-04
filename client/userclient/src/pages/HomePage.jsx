@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import Chatbot from "../components/Chatbot";
+import SEO from "../components/SEO";
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -151,6 +152,11 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-white">
+      <SEO
+        title="Smart Civic Issue Reporting & Resolution"
+        description="Empowering citizens to report municipal grievances, potholes, street lighting, sanitation, and water issues with real-time tracking and automated department routing."
+        path="/"
+      />
       {/* Professional Navigation Bar */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

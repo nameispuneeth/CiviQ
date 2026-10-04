@@ -18,6 +18,7 @@ import toast from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
 import { ThemeContext } from "../Context/ThemeContext";
 import Chatbot from "../components/Chatbot";
+import SEO from "../components/SEO";
 
 export default function TrackIssues() {
   const navigate = useNavigate();
@@ -305,6 +306,11 @@ const deleteSelectedIssue=async()=>{
 
   return (
     <div className={`${isDark ? "bg-[#0A0A0A]" : "bg-[#F3F3F3]"} min-h-screen py-6 px-4`}>
+      <SEO
+        title="Track Reported Issues"
+        description="Monitor the real-time status, department assignment, and resolution progress of your submitted civic grievances."
+        path="/track-issues"
+      />
        <button
         onClick={() => toggleTheme(!isDark)}
         className="absolute top-4 right-4 p-2 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-white shadow-md hover:shadow-lg transition"

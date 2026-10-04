@@ -18,6 +18,7 @@ import toast from "react-hot-toast";
 import { useNavigate, useLocation } from "react-router-dom";
 import { ThemeContext } from '../Context/ThemeContext'; // using ThemeContext
 import Chatbot from '../components/Chatbot';
+import SEO from '../components/SEO';
 
 export default function ReportPage() {
   const navigate = useNavigate();
@@ -308,6 +309,11 @@ export default function ReportPage() {
 
   return (
     <>
+      <SEO
+        title="Report a Civic Issue"
+        description="Submit photos, GPS coordinates, and descriptions of civic grievances like damaged roads, garbage overflow, or broken streetlights for rapid municipal action."
+        path="/report-issues"
+      />
       <Snackbar
         open={open}
         autoHideDuration={4000}

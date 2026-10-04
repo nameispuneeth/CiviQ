@@ -1,0 +1,9 @@
+# Robots.txt for CiviQ
+User-agent: *
+Allow: /
+Allow: /report-issues
+Allow: /track-issues
+Allow: /image-report
+Disallow: /api/
+
+Sitemap: https://civiq.onrender.com/sitemap.xml

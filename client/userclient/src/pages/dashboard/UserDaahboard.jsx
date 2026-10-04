@@ -4,6 +4,7 @@ import { FilePlus, Eye, Sun, Moon, Camera } from "lucide-react";
 import { ThemeContext } from "../../Context/ThemeContext";
 import toast from "react-hot-toast";
 import { clearToken } from "../../lib/auth";
+import SEO from "../../components/SEO";
 
 const CitizenDashboard = () => {
   const navigate = useNavigate();
@@ -44,6 +45,12 @@ const CitizenDashboard = () => {
 
   return (
     <div className={`${isDark ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-900"} min-h-screen relative flex flex-col items-center py-8 px-4 sm:px-6`}>
+      <SEO
+        title="Citizen Dashboard"
+        description="Access all citizen civic services, report local problems, upload image reports, and track issue progress."
+        path="/citizen"
+        noIndex={true}
+      />
       
       {/* Theme Toggle Button */}
       <button

@@ -4,6 +4,7 @@ import { Camera, Image as ImageIcon, ArrowLeft } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { ThemeContext } from "../Context/ThemeContext";
+import SEO from "../components/SEO";
 
 // Start-from-a-photo entry point. One button: the citizen photographs the
 // problem, the vision API reads it, and /report-issues opens already filled in.
@@ -95,6 +96,11 @@ export default function ImageReport() {
 
   return (
     <div className={`min-h-screen ${isDark ? "bg-[#121212] text-white" : "bg-[#FAFAFA] text-gray-900"}`}>
+      <SEO
+        title="Photo-based Civic Issue Reporting"
+        description="Snap a picture of municipal problems, road hazards, or sanitation issues. AI automatically analyzes and extracts issue details."
+        path="/image-report"
+      />
       <div className="max-w-xl mx-auto px-4 py-8">
         <button
           onClick={() => navigate(-1)}

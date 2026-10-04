@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ThemeContext } from "../../Context/ThemeContext";
 import toast from "react-hot-toast";
 import CircularProgress from '@mui/material/CircularProgress';
+import SEO from "../../components/SEO";
 
 export default function Login() {
   const [loading,setLoading]=useState(false);
@@ -60,6 +61,11 @@ export default function Login() {
         isDark ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-900"
       }`}
     >
+      <SEO
+        title="Citizen Login"
+        description="Log into your CiviQ citizen account to submit issues, track grievance status, and communicate with municipal departments."
+        path="/login"
+      />
       <div
         className={`relative w-96 p-8 rounded-2xl shadow-xl overflow-hidden transition-all duration-500 ${
           isDark ? "bg-gray-800" : "bg-white"

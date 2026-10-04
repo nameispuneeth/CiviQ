@@ -1,6 +1,7 @@
 import React, { useContext } from "react";
 import { ThemeContext } from "../Context/ThemeContext"; // adjust path if needed
 import { Moon, Sun } from "lucide-react";
+import SEO from "../components/SEO";
 
 export default function NotFoundPage() {
   const { isDark, toggleTheme } = useContext(ThemeContext);
@@ -11,6 +12,12 @@ export default function NotFoundPage() {
         isDark ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-900"
       }`}
     >
+      <SEO
+        title="404 - Page Not Found"
+        description="The page you are looking for does not exist on CiviQ."
+        path="/404"
+        noIndex={true}
+      />
       {/* Theme Toggle Button */}
       <button
         onClick={() => toggleTheme(!isDark)}

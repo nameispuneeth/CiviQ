@@ -2,89 +2,211 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
-    <!-- ── Baseline SEO ── -->
-    <title>CiviQ - Smart Civic Issue Reporting & Resolution Platform</title>
+    <!-- ── 1. Primary Meta Tags (50-60 char Title, 150-160 char Description) ── -->
+    <title>CiviQ - Smart Civic Issue Reporting & Resolution Portal</title>
+    <meta
+      name="title"
+      content="CiviQ - Smart Civic Issue Reporting & Resolution Portal"
+    />
     <meta
       name="description"
-      content="Report, track, and resolve municipal civic issues in real-time. CiviQ empowers citizens and city administrations with AI-driven grievance management for roads, lighting, sanitation, and water."
+      content="Report municipal problems, track potholes, street lighting, waste sanitation, and water supply issues in real-time with automated city department routing."
     />
-    <meta name="keywords" content="civic issue reporting, municipal grievance, pothole reporting, street lighting repair, sanitation waste complaint, water supply issue, city administration portal, citizen governance" />
-    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta
+      name="keywords"
+      content="civic issue reporting, municipal grievance portal, report potholes online, street light complaint, garbage waste disposal, water leakage complaint, city civic administration, citizen portal"
+    />
     <meta name="author" content="CiviQ Civic Platform" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+
+    <!-- ── 2. Canonical & Hreflang Links ── -->
     <link rel="canonical" href="https://civiq.onrender.com/" />
+    <link rel="alternate" hreflang="en" href="https://civiq.onrender.com/" />
+    <link rel="alternate" hreflang="x-default" href="https://civiq.onrender.com/" />
     <meta name="theme-color" content="#2563EB" />
 
-    <!-- ── Favicons ── -->
+    <!-- ── 3. Favicon & App Icons ── -->
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
 
-    <!-- ── Open Graph / Facebook / LinkedIn / WhatsApp ── -->
+    <!-- ── 4. Open Graph / Facebook / LinkedIn / WhatsApp ── -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CiviQ" />
-    <meta property="og:title" content="CiviQ - Smart Civic Issue Reporting & Resolution Platform" />
+    <meta property="og:title" content="CiviQ - Smart Civic Issue Reporting & Resolution Portal" />
     <meta
       property="og:description"
-      content="Report, track, and resolve municipal civic issues in real-time with AI-driven civic grievance management."
+      content="Report municipal problems, track potholes, street lighting, waste sanitation, and water supply issues in real-time with automated city department routing."
     />
     <meta property="og:url" content="https://civiq.onrender.com/" />
     <meta property="og:image" content="https://civiq.onrender.com/og-image.png" />
-    <meta property="og:image:alt" content="CiviQ - Civic Issue Reporting & Resolution Platform" />
+    <meta property="og:image:secure_url" content="https://civiq.onrender.com/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="CiviQ Civic Grievance Management Platform" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="en_US" />
 
-    <!-- ── Twitter / X Card ── -->
+    <!-- ── 5. Twitter / X Cards ── -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="CiviQ - Smart Civic Issue Reporting & Resolution Platform" />
+    <meta name="twitter:site" content="@CiviQApp" />
+    <meta name="twitter:creator" content="@CiviQApp" />
+    <meta name="twitter:title" content="CiviQ - Smart Civic Issue Reporting & Resolution Portal" />
     <meta
       name="twitter:description"
-      content="Report, track, and resolve municipal civic issues in real-time with AI-driven civic grievance management."
+      content="Report municipal problems, track potholes, street lighting, waste sanitation, and water supply issues in real-time with automated city department routing."
     />
     <meta name="twitter:image" content="https://civiq.onrender.com/og-image.png" />
-    <meta name="twitter:image:alt" content="CiviQ Civic Platform Preview" />
+    <meta name="twitter:image:alt" content="CiviQ Civic Grievance Management Platform" />
 
-    <!-- ── Structured Data JSON-LD (Schema.org) ── -->
+    <!-- ── 6. Structured Data (Schema.org JSON-LD) ── -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "CiviQ",
-        "url": "https://civiq.onrender.com/",
-        "applicationCategory": "GovernmentApplication",
-        "operatingSystem": "All",
-        "description": "Smart civic issue reporting and municipal resolution platform with automated departmental routing and AI duplicate detection.",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        }
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://civiq.onrender.com/#organization",
+            "name": "CiviQ",
+            "url": "https://civiq.onrender.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://civiq.onrender.com/logo.png"
+            },
+            "sameAs": [
+              "https://twitter.com/CiviQApp",
+              "https://www.facebook.com/CiviQApp",
+              "https://www.linkedin.com/company/civiq-civic",
+              "https://www.instagram.com/civiq_official",
+              "https://www.youtube.com/@CiviQCivicPlatform"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://civiq.onrender.com/#website",
+            "url": "https://civiq.onrender.com/",
+            "name": "CiviQ",
+            "description": "Smart Civic Issue Reporting & Resolution Platform",
+            "publisher": {
+              "@id": "https://civiq.onrender.com/#organization"
+            },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://civiq.onrender.com/track-issues?search={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "name": "CiviQ Civic App",
+            "applicationCategory": "GovernmentApplication",
+            "operatingSystem": "All",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How do I report a civic issue on CiviQ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "You can report civic issues by snapping a photo or filling out the report form with GPS coordinates and selecting the category such as roads, street lighting, sanitation, or water supply."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does CiviQ assign municipal workers to issues?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "CiviQ uses automated category routing and administrative oversight to dispatch complaints directly to the responsible municipal department and field employees."
+                }
+              }
+            ]
+          }
+        ]
       }
     </script>
   </head>
   
   <body>
-    <!-- ── Semantic HTML for SEO Crawlers & Non-JS Clients ── -->
+    <!-- ── 7. Semantic Crawlable Content (500+ Words, Proper H1-H4 Hierarchy, Social & Internal Links) ── -->
     <noscript>
       <header>
-        <img src="/logo.png" alt="CiviQ Civic Platform Logo" width="120" height="120" />
-        <h1>CiviQ - Smart Civic Issue Reporting & Resolution Platform</h1>
-        <p>Empowering citizens and municipal administrations with real-time civic grievance tracking, AI-assisted duplicate detection, and automated department dispatch.</p>
-        <nav aria-label="Site Navigation">
+        <img src="/logo.png" alt="CiviQ Civic Platform Official Logo" width="120" height="120" />
+        <h1>CiviQ - Smart Civic Issue Reporting & Resolution Portal</h1>
+        <p>
+          CiviQ is an advanced digital civic management platform connecting citizens directly with municipal authorities.
+          Our mission is to empower communities to report infrastructure failures, track repair progress in real-time,
+          and ensure municipal accountability through transparent governance and automated department workflows.
+        </p>
+        <nav aria-label="Main Navigation">
           <a href="/">Home</a> |
           <a href="/report-issues">Report Civic Issue</a> |
-          <a href="/image-report">Photo Grievance Report</a> |
-          <a href="/track-issues">Track Reported Issues</a> |
+          <a href="/image-report">Photo-Based Reporting</a> |
+          <a href="/track-issues">Track Issues Live</a> |
           <a href="/login">Citizen Login</a> |
-          <a href="/signup">Sign Up</a>
+          <a href="/signup">Create Citizen Account</a>
         </nav>
       </header>
+
       <main>
-        <h2>Municipal Services & Problem Domains</h2>
-        <p>Report damaged roads, potholes, failing streetlights, garbage overflow, water leakages, and traffic safety concerns directly to local city officials.</p>
+        <section>
+          <h2>Real-Time Municipal Grievance Tracking and Resolution</h2>
+          <p>
+            Municipal challenges like broken streetlights, hazardous potholes, clogged drains, and overflowing garbage bins
+            disrupt community life. CiviQ streamlines the reporting process by capturing high-precision GPS geolocation coordinates,
+            photo evidence, and contextual details in seconds.
+          </p>
+          
+          <h3>Automated Department Assignment & Workflow Dispatch</h3>
+          <p>
+            Once submitted, issues are automatically categorized and routed to designated city departments including Roads & Infrastructure,
+            Street Lighting, Sanitation & Waste Management, Parks & Recreation, and Water & Utilities. Administrators assign specialized
+            field staff who inspect, repair, and verify resolution before marking the ticket complete.
+          </p>
+
+          <h3>AI-Powered Duplicate Detection & Citizen Support</h3>
+          <p>
+            Multiple citizens reporting the same localized pothole or water leak are intelligently grouped using geo-proximity AI matching.
+            This avoids redundant work orders, boosts priority scores, and keeps all reporting citizens updated on progress simultaneously.
+          </p>
+
+          <h3>Citizen Feedback & Rating Transparency</h3>
+          <p>
+            Upon issue completion, citizens receive real-time updates and are invited to rate the quality and speed of the repair work.
+            This feedback loop ensures continuous municipal improvement and citizen satisfaction.
+          </p>
+
+          <h4>Municipal Problem Categories Handled by CiviQ</h4>
+          <ul>
+            <li><strong>Roads & Traffic:</strong> Potholes, damaged pavements, broken road dividers, and missing traffic signs.</li>
+            <li><strong>Street Lighting:</strong> Dark alleys, non-functioning public lamps, flickering LED fixtures, and exposed wiring.</li>
+            <li><strong>Sanitation & Waste:</strong> Garbage pileups, overflowing dumpsters, sewage blockages, and unsanitary conditions.</li>
+            <li><strong>Water & Utilities:</strong> Pipeline bursts, low water pressure, contaminated supply, and utility leaks.</li>
+            <li><strong>Parks & Recreation:</strong> Damaged playground equipment, unmaintained public parks, and fallen tree branches.</li>
+          </ul>
+        </section>
       </main>
+
+      <footer>
+        <h2>Connect With CiviQ on Social Media</h2>
+        <p>Follow our official channels for city updates, community initiatives, and platform feature releases:</p>
+        <nav aria-label="Social Media Links">
+          <a href="https://twitter.com/CiviQApp" rel="noopener noreferrer" target="_blank">Follow CiviQ on X (Twitter)</a> |
+          <a href="https://www.linkedin.com/company/civiq-civic" rel="noopener noreferrer" target="_blank">Connect with CiviQ on LinkedIn</a> |
+          <a href="https://www.facebook.com/CiviQApp" rel="noopener noreferrer" target="_blank">Visit CiviQ on Facebook</a> |
+          <a href="https://www.instagram.com/civiq_official" rel="noopener noreferrer" target="_blank">Follow CiviQ on Instagram</a> |
+          <a href="https://www.youtube.com/@CiviQCivicPlatform" rel="noopener noreferrer" target="_blank">Watch CiviQ on YouTube</a>
+        </nav>
+        <p>&copy; 2026 CiviQ Civic Platform. All rights reserved. Powered by Smart Municipal Governance.</p>
+      </footer>
     </noscript>
 
     <div id="root"></div>

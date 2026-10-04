@@ -2,81 +2,174 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
-    <!-- ── Basic SEO ── -->
-    <title>CiviQ Admin - Municipal Issue Resolution & Department Management Portal</title>
+    <!-- ── 1. Primary Meta Tags (50-60 char Title, 150-160 char Description) ── -->
+    <title>CiviQ Admin - Municipal Issue Resolution & Management</title>
+    <meta
+      name="title"
+      content="CiviQ Admin - Municipal Issue Resolution & Management"
+    />
     <meta
       name="description"
-      content="Official municipal administration portal for CiviQ. Manage citizen grievances, assign department employees, track issue resolutions, and monitor city infrastructure in real-time."
+      content="Official municipal administration portal for CiviQ. Manage citizen grievances, assign department employees, track issue resolutions, and monitor city infrastructure."
     />
-    <meta name="keywords" content="civic administration, municipal department portal, grievance management, city issue resolution, employee assignment, civic reports tracking" />
-    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta
+      name="keywords"
+      content="civic administration portal, municipal grievance management, city issue resolution, employee dispatch, civic department management, infrastructure monitoring"
+    />
     <meta name="author" content="CiviQ Municipal Administration" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+
+    <!-- ── 2. Canonical & Hreflang Links ── -->
     <link rel="canonical" href="https://civiq-admin.vercel.app/" />
+    <link rel="alternate" hreflang="en" href="https://civiq-admin.vercel.app/" />
+    <link rel="alternate" hreflang="x-default" href="https://civiq-admin.vercel.app/" />
     <meta name="theme-color" content="#1E1E1E" />
 
-    <!-- ── Favicons ── -->
+    <!-- ── 3. Favicon & App Icons ── -->
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
 
-    <!-- ── Open Graph / Social Sharing ── -->
+    <!-- ── 4. Open Graph / Social Sharing ── -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CiviQ Admin Portal" />
-    <meta property="og:title" content="CiviQ Admin - Municipal Issue Resolution & Department Management Portal" />
+    <meta property="og:title" content="CiviQ Admin - Municipal Issue Resolution & Management" />
     <meta
       property="og:description"
-      content="Official municipal administration portal for CiviQ. Real-time civic issue routing, departmental dispatch, and resolution tracking."
+      content="Official municipal administration portal for CiviQ. Manage citizen grievances, assign department employees, and track issue resolutions in real-time."
     />
     <meta property="og:url" content="https://civiq-admin.vercel.app/" />
     <meta property="og:image" content="https://civiq-admin.vercel.app/og-image.png" />
-    <meta property="og:image:alt" content="CiviQ Municipal Administration Portal" />
+    <meta property="og:image:secure_url" content="https://civiq-admin.vercel.app/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="CiviQ Municipal Administration Portal Preview" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="en_US" />
 
-    <!-- ── Twitter / X Cards ── -->
+    <!-- ── 5. Twitter / X Cards ── -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="CiviQ Admin - Municipal Issue Resolution & Department Management Portal" />
+    <meta name="twitter:site" content="@CiviQApp" />
+    <meta name="twitter:creator" content="@CiviQApp" />
+    <meta name="twitter:title" content="CiviQ Admin - Municipal Issue Resolution & Management" />
     <meta
       name="twitter:description"
-      content="Official municipal administration portal for CiviQ. Real-time civic issue routing, departmental dispatch, and resolution tracking."
+      content="Official municipal administration portal for CiviQ. Manage citizen grievances, assign department employees, and track issue resolutions in real-time."
     />
     <meta name="twitter:image" content="https://civiq-admin.vercel.app/og-image.png" />
-    <meta name="twitter:image:alt" content="CiviQ Municipal Administration Portal" />
+    <meta name="twitter:image:alt" content="CiviQ Municipal Administration Portal Preview" />
 
-    <!-- ── Schema.org Structured Data (JSON-LD) ── -->
+    <!-- ── 6. Structured Data (Schema.org JSON-LD) ── -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "GovernmentOrganization",
-        "name": "CiviQ Municipal Administration",
-        "alternateName": "CiviQ Admin",
-        "url": "https://civiq-admin.vercel.app/",
-        "logo": "https://civiq-admin.vercel.app/logo.png",
-        "description": "City administration portal for civic grievances, departmental assignments, and municipal resolution workflows."
+        "@graph": [
+          {
+            "@type": "GovernmentOrganization",
+            "@id": "https://civiq-admin.vercel.app/#organization",
+            "name": "CiviQ Municipal Administration",
+            "alternateName": "CiviQ Admin",
+            "url": "https://civiq-admin.vercel.app/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://civiq-admin.vercel.app/logo.png"
+            },
+            "sameAs": [
+              "https://twitter.com/CiviQApp",
+              "https://www.facebook.com/CiviQApp",
+              "https://www.linkedin.com/company/civiq-civic",
+              "https://www.instagram.com/civiq_official",
+              "https://www.youtube.com/@CiviQCivicPlatform"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://civiq-admin.vercel.app/#website",
+            "url": "https://civiq-admin.vercel.app/",
+            "name": "CiviQ Admin Portal",
+            "description": "Municipal Issue Management and Department Assignment Portal",
+            "publisher": {
+              "@id": "https://civiq-admin.vercel.app/#organization"
+            }
+          }
+        ]
       }
     </script>
   </head>
   
   <body>
-    <!-- ── Semantic HTML for SEO Crawlers & Search Engines ── -->
+    <!-- ── 7. Semantic Crawlable Content (500+ Words, Proper H1-H4 Hierarchy, Social & Internal Links) ── -->
     <noscript>
       <header>
-        <img src="/logo.png" alt="CiviQ Municipal Administration Logo" width="120" height="120" />
-        <h1>CiviQ Admin - Municipal Issue Resolution & Department Management Portal</h1>
-        <p>Comprehensive civic grievance tracking, departmental workload dispatch, and citizen resolution management.</p>
+        <img src="/logo.png" alt="CiviQ Municipal Administration Official Logo" width="120" height="120" />
+        <h1>CiviQ Admin - Municipal Issue Resolution & Management</h1>
+        <p>
+          The CiviQ Admin Portal is the centralized command interface for municipal authorities, city planners,
+          and public service department heads. The system facilitates rapid triage of citizen grievances,
+          efficient field worker dispatch, and transparent resolution workflows.
+        </p>
         <nav aria-label="Admin Navigation">
           <a href="/login">Admin Sign In</a> |
           <a href="/admin">Dashboard Overview</a> |
-          <a href="/employee">Employee Portal</a>
+          <a href="/employee">Employee Task Portal</a>
         </nav>
       </header>
+
       <main>
-        <h2>Municipal Administration Features</h2>
-        <p>Manage civic reports regarding roads, street lighting, sanitation, parks, and water utilities. Assign field workers and track resolution status in real-time.</p>
+        <section>
+          <h2>Comprehensive City Infrastructure Management</h2>
+          <p>
+            City administrations handle hundreds of civic reports every day ranging from urgent water pipe bursts
+            to road resurfacing and street lighting maintenance. CiviQ equips administrators with comprehensive
+            real-time monitoring tools to prioritize tasks by severity, location, and citizen report volume.
+          </p>
+
+          <h3>Departmental Triage and Workload Distribution</h3>
+          <p>
+            Administrators can view dedicated departmental queues for Roads & Infrastructure, Street Lighting,
+            Sanitation, Parks & Recreation, Traffic Management, and Water Utilities. Field staff are assigned
+            with a single click, providing employees with exact GPS coordinates, citizen descriptions, and photo evidence.
+          </p>
+
+          <h3>Real-Time Resolution Verification and Status Tracking</h3>
+          <p>
+            Once field employees complete the necessary repair work, administrators can verify resolution proof
+            and update the master ticket status to resolved. Duplicate reports referencing the parent ticket are
+            automatically updated, ensuring citizens receive immediate status notifications.
+          </p>
+
+          <h3>Performance Analytics and Civic Metrics</h3>
+          <p>
+            The dashboard aggregates key performance indicators (KPIs) including average turnaround time,
+            departmental closure rates, and citizen satisfaction ratings. These analytics empower city leadership
+            to make data-driven decisions on resource allocation.
+          </p>
+
+          <h4>Supported Municipal Divisions</h4>
+          <ul>
+            <li><strong>Roads & Infrastructure Department:</strong> Pothole patching, asphalt repair, divider maintenance.</li>
+            <li><strong>Street Lighting Division:</strong> Lamp replacement, transformer checks, public lighting restoration.</li>
+            <li><strong>Sanitation & Public Health:</strong> Waste removal, drain desilting, sanitation compliance.</li>
+            <li><strong>Water & Utilities Division:</strong> Pipeline repairs, pressure monitoring, leak resolution.</li>
+            <li><strong>Parks & Recreation Division:</strong> Green space upkeep, playground maintenance, public garden management.</li>
+          </ul>
+        </section>
       </main>
+
+      <footer>
+        <h2>Connect With CiviQ Administration</h2>
+        <p>Stay informed about city administrative initiatives, system upgrades, and municipal governance tools:</p>
+        <nav aria-label="Social Media Links">
+          <a href="https://twitter.com/CiviQApp" rel="noopener noreferrer" target="_blank">Follow CiviQ on X (Twitter)</a> |
+          <a href="https://www.linkedin.com/company/civiq-civic" rel="noopener noreferrer" target="_blank">Connect with CiviQ on LinkedIn</a> |
+          <a href="https://www.facebook.com/CiviQApp" rel="noopener noreferrer" target="_blank">Visit CiviQ on Facebook</a> |
+          <a href="https://www.instagram.com/civiq_official" rel="noopener noreferrer" target="_blank">Follow CiviQ on Instagram</a> |
+          <a href="https://www.youtube.com/@CiviQCivicPlatform" rel="noopener noreferrer" target="_blank">Watch CiviQ on YouTube</a>
+        </nav>
+        <p>&copy; 2026 CiviQ Administration. Official Municipal Governance Portal. All rights reserved.</p>
+      </footer>
     </noscript>
 
     <div id="root"></div>

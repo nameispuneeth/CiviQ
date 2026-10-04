@@ -129,13 +129,15 @@ const handleLogout = () => {
   <Toolbar>
     <Typography
       variant="h6"
+      component="h1"
       sx={{
         flexGrow: 1,
         textTransform: "capitalize",
+        fontWeight: "bold",
         color: isDark ? "#fff" : "#000", // make title visible
       }}
     >
-      {activeView}
+      CiviQ {activeView}
     </Typography>
     {/* <Button className="bg-red-600 p-5 ">
       LogOut

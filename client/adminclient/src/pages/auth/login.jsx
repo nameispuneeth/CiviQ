@@ -87,12 +87,19 @@ export default function Login() {
           }`}
         ></div>
 
-        <h2
-          className={`text-4xl font-bold text-center mb-8 ${
-            isDark ? "text-white" : "text-gray-800"
+        <h1
+          className={`text-3xl font-bold text-center tracking-tight ${
+            isDark ? "text-white" : "text-gray-900"
           }`}
         >
-          Sign In
+          Admin Portal Sign In
+        </h1>
+        <h2
+          className={`text-xs text-center mt-1 mb-8 font-medium ${
+            isDark ? "text-gray-400" : "text-gray-500"
+          }`}
+        >
+          CiviQ Municipal Issue Resolution & Management
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-6 relative z-10">

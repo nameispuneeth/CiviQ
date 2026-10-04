@@ -9,15 +9,17 @@
     <title>CiviQ - Smart Civic Issue Reporting & Resolution Platform</title>
     <meta
       name="description"
-      content="Report, track, and resolve municipal civic issues in real-time. CiviQ empowers citizens and municipal administrations with AI-driven civic grievance management."
+      content="Report, track, and resolve municipal civic issues in real-time. CiviQ empowers citizens and city administrations with AI-driven grievance management for roads, lighting, sanitation, and water."
     />
-    <meta name="robots" content="index, follow" />
+    <meta name="keywords" content="civic issue reporting, municipal grievance, pothole reporting, street lighting repair, sanitation waste complaint, water supply issue, city administration portal, citizen governance" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta name="author" content="CiviQ Civic Platform" />
     <link rel="canonical" href="https://civiq.onrender.com/" />
     <meta name="theme-color" content="#2563EB" />
 
     <!-- ── Favicons ── -->
-    <link rel="icon" type="image/png" href="/logo.png" />
-    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
 
     <!-- ── Open Graph / Facebook / LinkedIn / WhatsApp ── -->
     <meta property="og:type" content="website" />
@@ -25,13 +27,14 @@
     <meta property="og:title" content="CiviQ - Smart Civic Issue Reporting & Resolution Platform" />
     <meta
       property="og:description"
-      content="Report, track, and resolve municipal civic issues in real-time. AI-assisted duplicate detection and automated routing."
+      content="Report, track, and resolve municipal civic issues in real-time with AI-driven civic grievance management."
     />
     <meta property="og:url" content="https://civiq.onrender.com/" />
-    <meta property="og:image" content="https://civiq.onrender.com/logo.png" />
-    <meta property="og:image:alt" content="CiviQ Civic Platform" />
+    <meta property="og:image" content="https://civiq.onrender.com/og-image.png" />
+    <meta property="og:image:alt" content="CiviQ - Civic Issue Reporting & Resolution Platform" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
 
     <!-- ── Twitter / X Card ── -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -40,10 +43,10 @@
       name="twitter:description"
       content="Report, track, and resolve municipal civic issues in real-time with AI-driven civic grievance management."
     />
-    <meta name="twitter:image" content="https://civiq.onrender.com/logo.png" />
-    <meta name="twitter:image:alt" content="CiviQ Civic Platform" />
+    <meta name="twitter:image" content="https://civiq.onrender.com/og-image.png" />
+    <meta name="twitter:image:alt" content="CiviQ Civic Platform Preview" />
 
-    <!-- ── Structured Data JSON-LD ── -->
+    <!-- ── Structured Data JSON-LD (Schema.org) ── -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -52,12 +55,38 @@
         "url": "https://civiq.onrender.com/",
         "applicationCategory": "GovernmentApplication",
         "operatingSystem": "All",
-        "description": "Smart Civic Issue Reporting & Municipal Resolution Platform with automated routing and AI duplicate detection."
+        "description": "Smart civic issue reporting and municipal resolution platform with automated departmental routing and AI duplicate detection.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
       }
     </script>
   </head>
   
   <body>
+    <!-- ── Semantic HTML for SEO Crawlers & Non-JS Clients ── -->
+    <noscript>
+      <header>
+        <img src="/logo.png" alt="CiviQ Civic Platform Logo" width="120" height="120" />
+        <h1>CiviQ - Smart Civic Issue Reporting & Resolution Platform</h1>
+        <p>Empowering citizens and municipal administrations with real-time civic grievance tracking, AI-assisted duplicate detection, and automated department dispatch.</p>
+        <nav aria-label="Site Navigation">
+          <a href="/">Home</a> |
+          <a href="/report-issues">Report Civic Issue</a> |
+          <a href="/image-report">Photo Grievance Report</a> |
+          <a href="/track-issues">Track Reported Issues</a> |
+          <a href="/login">Citizen Login</a> |
+          <a href="/signup">Sign Up</a>
+        </nav>
+      </header>
+      <main>
+        <h2>Municipal Services & Problem Domains</h2>
+        <p>Report damaged roads, potholes, failing streetlights, garbage overflow, water leakages, and traffic safety concerns directly to local city officials.</p>
+      </main>
+    </noscript>
+
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

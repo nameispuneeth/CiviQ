@@ -1,5 +1,5 @@
-// Token is written by pages/auth/login.jsx — localStorage when "remember me"
-// is checked, sessionStorage otherwise. Read both, in that order.
+// Login saves the JWT in localStorage so other CIVIQ tabs can reuse it.
+// Keep sessionStorage as a fallback for existing sessions.
 export function getToken() {
   return localStorage.getItem("token") || sessionStorage.getItem("token");
 }

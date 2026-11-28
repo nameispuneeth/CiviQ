@@ -11,7 +11,6 @@ export default function Login({ onAuthenticated, connecting = false }) {
   const [loading,setLoading]=useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(false);
 
   const navigate = useNavigate();
   const { isDark, toggleTheme } = useContext(ThemeContext);
@@ -41,12 +40,7 @@ export default function Login({ onAuthenticated, connecting = false }) {
 
       if (response.ok && data.status === "ok" && data.token) {
         clearToken();
-        if(rememberMe){
-          localStorage.setItem("token", data.token);
-        }
-        else{
-          sessionStorage.setItem("token", data.token);
-        }
+        localStorage.setItem("token", data.token);
         toast.success("Login successful!");
         if (onAuthenticated) onAuthenticated();
         else navigate("/user-home");
@@ -156,18 +150,6 @@ export default function Login({ onAuthenticated, connecting = false }) {
               }`}
             />
           </div>
-<div className="flex items-center gap-2">
-  <input
-    type="checkbox"
-    id="rememberMe"
-    checked={rememberMe}
-    onChange={(e) => setRememberMe(e.target.checked)}
-    className="w-4 h-4 rounded border-gray-300 focus:ring-purple-500"
-  />
-  <label htmlFor="rememberMe" className={`${isDark ? "text-gray-300" : "text-gray-700"} text-sm`}>
-    Remember Me
-  </label>
-</div>
 
           <button
             type="submit"

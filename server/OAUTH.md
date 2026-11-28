@@ -51,7 +51,7 @@ The frontend enables Allow only after loading a verified consent request. No coo
 
 ## Token exchange
 
-ChatGPT/the OAuth client sends a server-to-server POST to `https://civiq.onrender.com/oauth/token` using `Content-Type: application/x-www-form-urlencoded`:
+ChatGPT/the OAuth client sends a server-to-server POST to `https://civiq-1-um57.onrender.com/oauth/token` using `Content-Type: application/x-www-form-urlencoded`:
 
 ```text
 grant_type=authorization_code
@@ -81,7 +81,7 @@ Responses include `Cache-Control: no-store` and `Pragma: no-cache`. Invalid proo
 
 ## Discovery and MCP verification
 
-- Issuer discovery: `GET https://civiq.onrender.com/.well-known/oauth-authorization-server`.
+- Issuer discovery: `GET https://civiq-1-um57.onrender.com/.well-known/oauth-authorization-server`.
 - Protected resource metadata: `GET https://mcp-server-wk9d.onrender.com/.well-known/oauth-protected-resource/mcp` (also available without `/mcp` on the metadata path).
 - Discovery advertises the implemented authorization-code grant, S256, `issues:read`, issuer identification, and public-client authentication method `none`. It does not advertise OIDC, refresh tokens, or registration endpoints.
 - Missing or invalid credentials at MCP return HTTP 401 and a `WWW-Authenticate` metadata challenge; insufficient scope returns 403. The tool descriptor declares OAuth scopes, and expired credentials detected during tool execution also return an MCP authentication challenge.

@@ -1,7 +1,7 @@
 import React from "react";
 import { Helmet } from "react-helmet-async";
 
-const SITE_URL = "https://civiq.onrender.com";
+const SITE_URL = "https://civiqconnectbypj.vercel.app";
 const SITE_NAME = "CiviQ - Smart Civic Issue Reporting & Resolution Platform";
 const DEFAULT_IMAGE = "/logo.png";
 

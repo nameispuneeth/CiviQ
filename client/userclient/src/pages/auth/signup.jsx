@@ -1,3 +1,4 @@
+import { API_BACKEND_URL } from "../../config";
 import React, { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { ThemeContext } from "../../Context/ThemeContext";
@@ -21,7 +22,7 @@ export default function SignUp() {
 
     setLoading(true);
     try {
-      const response = await fetch(`${import.meta.env.VITE_APP_API_BACKEND_URL}/api/auth/register`, {
+      const response = await fetch(`${API_BACKEND_URL}/api/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password }),

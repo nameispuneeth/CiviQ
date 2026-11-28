@@ -1,3 +1,4 @@
+import { CHATBOT_API_URL } from "../config";
 import React, { useState, useContext, useEffect, useRef } from "react";
 import { ThemeContext } from "../Context/ThemeContext";
 import MarkdownMessage from "./MarkdownMessage";
@@ -229,7 +230,7 @@ export default function Chatbot() {
     };
 
     try {
-      const res = await fetch("https://chatbot-javeed-1.onrender.com/ask", {
+      const res = await fetch(`${CHATBOT_API_URL}/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: payloadMessages, userData }),

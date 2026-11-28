@@ -1,3 +1,4 @@
+import { API_BACKEND_URL } from "../config";
 import * as React from 'react';
 import { useState, useEffect, useContext, useRef } from "react";
 import Snackbar from '@mui/material/Snackbar';
@@ -226,7 +227,7 @@ export default function ReportPage() {
 
       if (formData.photo && !formData.photo.type.startsWith("image/")) { setSnackbarMessage("❌ Please upload a valid image file (jpg, png, jpeg)"); setOpen(true); return; }
 
-      const res = await fetch(`${import.meta.env.VITE_APP_API_BACKEND_URL}/api/user/checkDuplicate`, {
+      const res = await fetch(`${API_BACKEND_URL}/api/user/checkDuplicate`, {
         method: "POST",
         headers: { "Content-Type": "application/json", authorization: token },
         body: JSON.stringify({
@@ -265,7 +266,7 @@ export default function ReportPage() {
         submitData.is_anonymous = true;
       }
 
-      const response = await fetch(`${import.meta.env.VITE_APP_API_BACKEND_URL}/api/user/Generateissue`, {
+      const response = await fetch(`${API_BACKEND_URL}/api/user/Generateissue`, {
         method: "POST",
         headers: { "Content-Type": "application/json", authorization: token},
         body: JSON.stringify(submitData),

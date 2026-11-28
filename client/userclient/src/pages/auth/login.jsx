@@ -1,3 +1,4 @@
+import { API_BACKEND_URL } from "../../config";
 import React, { useState, useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { ThemeContext } from "../../Context/ThemeContext";
@@ -30,7 +31,7 @@ export default function Login({ onAuthenticated, connecting = false }) {
 
     try {
       setLoading(true);
-      const response = await fetch(`${import.meta.env.VITE_APP_API_BACKEND_URL || "https://civiq.onrender.com"}/api/auth/login`, {
+      const response = await fetch(`${API_BACKEND_URL}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),

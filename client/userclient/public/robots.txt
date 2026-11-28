@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://civiq.onrender.com/sitemap.xml
+Sitemap: https://civiqconnectbypj.vercel.app/sitemap.xml

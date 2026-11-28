@@ -1,3 +1,4 @@
+import { API_BACKEND_URL } from "../config";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FileText, Link2, ShieldCheck } from "lucide-react";
@@ -19,7 +20,7 @@ export default function ConnectChatGPT() {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const apiUrl = import.meta.env.VITE_APP_API_BACKEND_URL || 'https://civiq.onrender.com';
+  const apiUrl = API_BACKEND_URL;
 
   useEffect(() => {
     if (requestId && /^[A-Za-z0-9_-]{43}$/.test(binding)) {

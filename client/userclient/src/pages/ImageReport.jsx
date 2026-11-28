@@ -1,3 +1,4 @@
+import { CHATBOT_API_URL } from "../config";
 import { useState, useContext, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Camera, Image as ImageIcon, ArrowLeft } from "lucide-react";
@@ -66,7 +67,7 @@ export default function ImageReport() {
       const photoUrl = await uploadPhoto(file);
 
       setStatus("reading");
-      const res = await fetch(`https://chatbot-krmn.onrender.com/analyze-image`, {
+      const res = await fetch(`${CHATBOT_API_URL}/analyze-image`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: photoUrl }),

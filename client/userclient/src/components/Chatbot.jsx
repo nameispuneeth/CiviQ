@@ -1,3 +1,4 @@
+import { API_BACKEND_URL, CHATBOT_API_URL } from "../config";
 import React, { useState, useContext, useEffect, useRef } from "react";
 import { ThemeContext } from "../Context/ThemeContext";
 import MarkdownMessage from "./MarkdownMessage";
@@ -91,7 +92,7 @@ export default function Chatbot() {
 
     let cancelled = false;
 
-    fetch(`${import.meta.env.VITE_APP_API_BACKEND_URL}/api/user/issues`, {
+    fetch(`${API_BACKEND_URL}/api/user/issues`, {
       headers: { "Content-Type": "application/json", authorization: getToken() },
     })
       .then((r) => r.json())
@@ -259,7 +260,7 @@ export default function Chatbot() {
     };
 
     try {
-      const res = await fetch(`https://chatbot-krmn.onrender.com/ask`, {
+      const res = await fetch(`${CHATBOT_API_URL}/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: payloadMessages, userData }),

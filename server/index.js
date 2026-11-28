@@ -7,6 +7,8 @@ const authRoute=require("./routes/authRoute");
 const adminRoute=require("./routes/adminRoute");
 const userRoute=require("./routes/userRoute");
 const employeeRoute=require("./routes/employeeRoute");
+const oauthRoute=require("./routes/oauthRoute");
+const oauthMetadataRoute=require("./routes/oauthMetadataRoute");
 
 app.use(express.json());
 app.use(cors());
@@ -20,6 +22,8 @@ app.use("/api/auth",authRoute);
 app.use("/api/user",userRoute);
 app.use("/api/admin",adminRoute);
 app.use("/api/employee",employeeRoute);
+app.use("/oauth",oauthRoute);
+app.use(oauthMetadataRoute);
 
 app.get("/", (req, res) => {
     res.send("Hello World");

@@ -11,6 +11,7 @@ import { ThemeProvider } from "./Context/ThemeContext";
 import HomePage from "./pages/HomePage"
 import NotFoundPage from "./pages/notfoundpage";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ConnectChatGPT from "./pages/ConnectChatGPT";
 // import ThemeProvider
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
+        <Route path="/connect-chatgpt" element={<ConnectChatGPT />} />
 
         {/* Everything below requires a token — the guard renders the child
             route only when one is present, so a new protected page is a single

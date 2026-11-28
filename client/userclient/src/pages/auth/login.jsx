@@ -4,8 +4,9 @@ import { ThemeContext } from "../../Context/ThemeContext";
 import toast from "react-hot-toast";
 import CircularProgress from '@mui/material/CircularProgress';
 import SEO from "../../components/SEO";
+import { clearToken } from "../../lib/auth";
 
-export default function Login() {
+export default function Login({ onAuthenticated, connecting = false }) {
   const [loading,setLoading]=useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,7 +30,7 @@ export default function Login() {
 
     try {
       setLoading(true);
-      const response = await fetch(`${import.meta.env.VITE_APP_API_BACKEND_URL}/api/auth/login`, {
+      const response = await fetch(`${import.meta.env.VITE_APP_API_BACKEND_URL || "https://civiq.onrender.com"}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -37,7 +38,8 @@ export default function Login() {
 
       const data = await response.json();
 
-      if (data.status === "ok") {
+      if (response.ok && data.status === "ok" && data.token) {
+        clearToken();
         if(rememberMe){
           localStorage.setItem("token", data.token);
         }
@@ -45,7 +47,8 @@ export default function Login() {
           sessionStorage.setItem("token", data.token);
         }
         toast.success("Login successful!");
-        navigate("/user-home");
+        if (onAuthenticated) onAuthenticated();
+        else navigate("/user-home");
       } else {
         toast.error(data.error);
       }
@@ -62,9 +65,10 @@ export default function Login() {
       }`}
     >
       <SEO
-        title="Citizen Login"
+      title={connecting ? "Connect ChatGPT" : "Citizen Login"}
         description="Log into your CiviQ citizen account to submit issues, track grievance status, and communicate with municipal departments."
-        path="/login"
+        path={connecting ? "/connect-chatgpt" : "/login"}
+        noIndex={connecting}
       />
       <div
         className={`relative w-96 p-8 rounded-2xl shadow-xl overflow-hidden transition-all duration-500 ${
@@ -94,12 +98,19 @@ export default function Login() {
             isDark ? "text-white" : "text-gray-800"
           }`}
         >
-          Sign In
+          {connecting ? "Connect ChatGPT" : "Sign In"}
         </h2>
+
+        {connecting && (
+          <p className="relative z-10 mb-6 text-center text-sm">
+            Sign in to your CIVIQ account to review the connection permissions.
+          </p>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
           <div>
             <label
+              htmlFor="login-email"
               className={`block mb-2 font-medium ${
                 isDark ? "text-gray-300" : "text-gray-700"
               }`}
@@ -108,6 +119,8 @@ export default function Login() {
             </label>
             <input
               type="email"
+              id="login-email"
+              autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
@@ -121,6 +134,7 @@ export default function Login() {
 
           <div>
             <label
+              htmlFor="login-password"
               className={`block mb-2 font-medium ${
                 isDark ? "text-gray-300" : "text-gray-700"
               }`}
@@ -129,6 +143,8 @@ export default function Login() {
             </label>
             <input
               type="password"
+              id="login-password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="********"
@@ -154,12 +170,19 @@ export default function Login() {
 
           <button
             type="submit"
+            disabled={loading}
             className="w-full py-3 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-xl font-semibold text-lg shadow-md hover:scale-105 transform transition"
           >
           {loading ?      <CircularProgress size={18} color="success" />
 :"SignIn"}
           </button>
         </form>
+
+        {connecting && (
+          <button type="button" onClick={() => navigate("/")} className="relative z-10 mt-4 w-full py-2 text-sm underline">
+            Cancel and return to CIVIQ
+          </button>
+        )}
 
         <div className="mt-6 text-center text-base">
           <p

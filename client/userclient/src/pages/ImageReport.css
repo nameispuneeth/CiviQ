@@ -1,0 +1,49 @@
+.image-report-preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #111827;
+}
+
+.image-report-scan {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: rgba(8, 47, 73, 0.2);
+  pointer-events: none;
+}
+
+.image-report-scan-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: #67e8f9;
+  box-shadow: 0 0 12px 3px rgba(34, 211, 238, 0.8), 0 -16px 30px 5px rgba(34, 211, 238, 0.25);
+  animation: image-report-scan 2.4s ease-in-out infinite alternate;
+}
+
+.image-report-scan-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: #a5f3fc;
+  border-style: solid;
+}
+.image-report-scan-corner.top-left { top: 12px; left: 12px; border-width: 2px 0 0 2px; }
+.image-report-scan-corner.top-right { top: 12px; right: 12px; border-width: 2px 2px 0 0; }
+.image-report-scan-corner.bottom-left { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; }
+.image-report-scan-corner.bottom-right { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; }
+
+@keyframes image-report-scan {
+  from { top: 0; }
+  to { top: calc(100% - 3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-report-scan-line {
+    animation: none;
+    top: 50%;
+  }
+}

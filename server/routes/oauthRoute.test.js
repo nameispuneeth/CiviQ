@@ -156,7 +156,7 @@ test('consent binds browser and citizen, consumes once, and returns a hashed exp
     const approved = new URL((await results.find((response) => response.status === 200).json()).redirectUrl);
     expect(approved.origin + approved.pathname).toBe(callback);
     expect(approved.searchParams.get('state')).toBe('client-state');
-    expect(approved.searchParams.get('iss')).toBe('https://civiq.onrender.com');
+    expect(approved.searchParams.get('iss')).toBe('https://civiq-1-um57.onrender.com');
     const code = approved.searchParams.get('code');
     expect(rows[0].authorizationCodeHash).toBe(createHash('sha256').update(code).digest('hex'));
     expect(rows[0].authorizationCodeExpiresAt.getTime() - Date.now()).toBeGreaterThan(110000);
@@ -170,7 +170,7 @@ test('consent binds browser and citizen, consumes once, and returns a hashed exp
       body: JSON.stringify({ decision: 'deny' }) });
     const denialUrl = new URL((await denial.json()).redirectUrl);
     expect(denialUrl.searchParams.get('error')).toBe('access_denied');
-    expect(denialUrl.searchParams.get('iss')).toBe('https://civiq.onrender.com');
+    expect(denialUrl.searchParams.get('iss')).toBe('https://civiq-1-um57.onrender.com');
     expect(denialUrl.searchParams.get('code')).toBeNull();
     expect(rows[1].authorizationCodeHash).toBeUndefined();
 

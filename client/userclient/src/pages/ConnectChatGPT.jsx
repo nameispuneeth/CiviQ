@@ -116,7 +116,7 @@ export default function ConnectChatGPT() {
               <FileText className="mt-1 shrink-0 text-purple-500" aria-hidden="true" />
               <div>
                 <p className="font-semibold">Read your submitted issues</p>
-                <p className="mt-1 text-sm">View report titles, descriptions, categories, addresses, creation dates, and current status.</p>
+                <p className="mt-1 text-sm">View report titles, descriptions, photos, categories, addresses, creation dates, and current status.</p>
               </div>
             </div>
             <p className="mt-4 flex gap-2 text-sm"><ShieldCheck className="shrink-0" size={18} aria-hidden="true" />This connection requests permission to read reports only.</p>

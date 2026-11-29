@@ -10,7 +10,7 @@ module.exports = {
       name: 'ChatGPT',
       redirectUris: ['https://chatgpt.com/connector_platform_oauth_redirect'],
       resources: ['https://mcp-server-wk9d.onrender.com/mcp'],
-      scopes: ['issues:read'],
+      scopes: ['issues:read', 'issues:write'],
       tokenEndpointAuthMethod: 'none', // Predefined public client; S256 PKCE required.
     },
   ],

@@ -34,9 +34,10 @@ async function fixture(run) {
     },
   };
   const users = { findById: async (id) => id === 'citizen-id' ? { _id: id, issues: ['issue-1'] } : null };
-  const issues = { find: (filter) => {
+  const issues = { find: (filter, projection) => {
     expect(filter).toEqual({ _id: { $in: ['issue-1'] } });
-    return { lean: async () => [{ _id: 'issue-1', title: 'Pothole', status: 'pending', reporter_email: 'private@example.com' }] };
+    expect(projection.split(' ')).toContain('photo');
+    return { lean: async () => [{ _id: 'issue-1', title: 'Pothole', status: 'pending', photo: 'https://res.cloudinary.com/civiq/image/upload/issue.jpg', reporter_email: 'private@example.com' }] };
   } };
   const app = express();
   app.use(express.json());
@@ -86,9 +87,9 @@ test('exchanges a valid S256-bound code for a scoped opaque token; replay revoke
 
 test('issuer discovery advertises the implemented public-client code flow', async () => fixture(async ({ discovery }) => {
   const metadata = await (await discovery()).json();
-  expect(metadata.issuer).toBe('https://civiq.onrender.com');
-  expect(metadata.authorization_endpoint).toBe('https://civiq.onrender.com/oauth/authorize');
-  expect(metadata.token_endpoint).toBe('https://civiq.onrender.com/oauth/token');
+  expect(metadata.issuer).toBe('https://civiq-1-um57.onrender.com');
+  expect(metadata.authorization_endpoint).toBe('https://civiq-1-um57.onrender.com/oauth/authorize');
+  expect(metadata.token_endpoint).toBe('https://civiq-1-um57.onrender.com/oauth/token');
   expect(metadata.token_endpoint_auth_methods_supported).toEqual(['none']);
   expect(metadata.code_challenge_methods_supported).toEqual(['S256']);
   expect(metadata.scopes_supported).toEqual(['issues:read']);
@@ -116,6 +117,7 @@ test('gateway enforces token type, expiry, resource, scope, citizen, revocation 
   expect(reports.issues).toHaveLength(1);
   expect(reports.issues[0].id).toBe('issue-1');
   expect(reports.issues[0].reporter_email).toBeUndefined();
+  expect(reports.issues[0].photo).toBe('https://res.cloudinary.com/civiq/image/upload/issue.jpg');
   users.findById = async () => null;
   expect((await gateway('validate', token)).status).toBe(401);
 }));

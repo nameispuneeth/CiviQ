@@ -264,8 +264,8 @@ function createOAuthRouter({ clients = config.clients, frontendUrl = config.fron
         res.setHeader('WWW-Authenticate', 'Bearer error="invalid_token"');
         return res.status(401).json({ error: 'invalid_token' });
       }
-      if (!grant.scope.includes('issues:read')) {
-        res.setHeader('WWW-Authenticate', 'Bearer error="insufficient_scope", scope="issues:read"');
+      if (!grant.scope.includes('issues:read') && !grant.scope.includes('issues:write')) {
+        res.setHeader('WWW-Authenticate', 'Bearer error="insufficient_scope", scope="issues:read issues:write"');
         return res.status(403).json({ error: 'insufficient_scope' });
       }
       const user = await users.findById(grant.consentUserId);
@@ -282,12 +282,52 @@ function createOAuthRouter({ clients = config.clients, frontendUrl = config.fron
   router.get('/mcp/issues', authenticateAccessToken, async (req, res, next) => {
     try {
       const reports = await issues.find({ _id: { $in: req.oauthCitizen.issues || [] } },
-        'title category description address status createdAt').lean();
+        'title category description photo address status createdAt').lean();
       res.json({ ok: true, issues: reports.map((issue) => ({
         id: String(issue._id), title: issue.title ?? '', category: issue.category ?? '',
         description: issue.description ?? '', address: issue.address ?? '',
+        photo: issue.photo ?? null,
         status: issue.status ?? '', createdAt: issue.createdAt ?? null,
       })) });
+    } catch (error) { next(error); }
+  });
+
+  // MCP: Create a new civic issue on behalf of the signed-in citizen.
+  // The MCP server already uploaded the photo to Cloudinary, so `photo` here
+  // is just a Cloudinary URL string (or null) — no file handling needed here.
+  router.post('/mcp/issues', authenticateAccessToken, express.json({ limit: '1mb' }), async (req, res, next) => {
+    try {
+      const { title, category, description, address, latitude, longitude, photo, is_anonymous } = req.body;
+
+      // Basic validation
+      if (!title || !category || !description || !address) {
+        return res.status(400).json({ ok: false, error: 'title, category, description and address are required.' });
+      }
+
+      const issueData = {
+        title,
+        category,
+        description,
+        address,
+        latitude:  latitude  ?? '',
+        longitude: longitude ?? '',
+        photo:     photo     ?? null,  // Cloudinary URL from MCP server
+        is_anonymous: is_anonymous ?? false,
+      };
+
+      // Attach reporter info unless anonymous
+      if (!issueData.is_anonymous) {
+        issueData.reporter_name  = req.oauthCitizen.name;
+        issueData.reporter_email = req.oauthCitizen.email;
+      }
+
+      const issue = await issues.create(issueData);
+
+      // Link the issue to the citizen's account
+      req.oauthCitizen.issues.push(issue._id);
+      await req.oauthCitizen.save();
+
+      res.json({ ok: true, id: String(issue._id), status: issue.status });
     } catch (error) { next(error); }
   });
 

@@ -1,7 +1,7 @@
 const express = require('express');
 const config = require('../config/oauth');
 
-function createMetadataRouter({ issuer = config.issuer } = {}) {
+function createMetadataRouter({ issuer = config.issuer, clients = config.clients } = {}) {
   const router = express.Router();
   router.get('/.well-known/oauth-authorization-server', (_req, res) => {
     res.json({
@@ -12,7 +12,7 @@ function createMetadataRouter({ issuer = config.issuer } = {}) {
       grant_types_supported: ['authorization_code'],
       token_endpoint_auth_methods_supported: ['none'],
       code_challenge_methods_supported: ['S256'],
-      scopes_supported: ['issues:read'],
+      scopes_supported: [...new Set(clients.flatMap((client) => client.scopes))],
       authorization_response_iss_parameter_supported: true,
     });
   });

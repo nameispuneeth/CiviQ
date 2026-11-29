@@ -73,7 +73,7 @@ function createOAuthRouter({ clients = config.clients, frontendUrl = config.fron
     } catch {
       return done(fail('redirect_uri must be a registered HTTPS URL without a fragment or credentials.'));
     }
-    if (!scope?.length || scope.some((item) => !client.scopes.includes(item))) return done(fail('Only the registered issues:read scope is supported.', 'invalid_scope'));
+    if (!scope?.length || scope.some((item) => !client.scopes.includes(item))) return done(fail('Only registered CIVIQ scopes are supported.', 'invalid_scope'));
     done(null, client, redirectUri);
   }, (transaction, done) => {
     // Run resource validation before storing the transaction or redirecting.
@@ -271,15 +271,25 @@ function createOAuthRouter({ clients = config.clients, frontendUrl = config.fron
       const user = await users.findById(grant.consentUserId);
       if (!user) return res.status(401).json({ error: 'invalid_token' });
       req.oauthCitizen = user;
+      req.oauthScopes = grant.scope;
       next();
     } catch (error) { next(error); }
   }
 
-  router.post('/mcp/validate', authenticateAccessToken, (_req, res) => {
-    res.json({ active: true, resource: resourceUrl, scope: 'issues:read' });
+  router.post('/mcp/validate', authenticateAccessToken, (req, res) => {
+    res.json({ active: true, resource: resourceUrl, scope: req.oauthScopes.join(' ') });
   });
 
-  router.get('/mcp/issues', authenticateAccessToken, async (req, res, next) => {
+  // Check the permission for the requested operation after validating identity.
+  function requireScope(scope) {
+    return (req, res, next) => {
+      if (req.oauthScopes.includes(scope)) return next();
+      res.setHeader('WWW-Authenticate', `Bearer error="insufficient_scope", scope="${scope}"`);
+      res.status(403).json({ error: 'insufficient_scope' });
+    };
+  }
+
+  router.get('/mcp/issues', authenticateAccessToken, requireScope('issues:read'), async (req, res, next) => {
     try {
       const reports = await issues.find({ _id: { $in: req.oauthCitizen.issues || [] } },
         'title category description photo address status createdAt').lean();
@@ -295,7 +305,7 @@ function createOAuthRouter({ clients = config.clients, frontendUrl = config.fron
   // MCP: Create a new civic issue on behalf of the signed-in citizen.
   // The MCP server already uploaded the photo to Cloudinary, so `photo` here
   // is just a Cloudinary URL string (or null) — no file handling needed here.
-  router.post('/mcp/issues', authenticateAccessToken, express.json({ limit: '1mb' }), async (req, res, next) => {
+  router.post('/mcp/issues', authenticateAccessToken, requireScope('issues:write'), express.json({ limit: '1mb' }), async (req, res, next) => {
     try {
       const { title, category, description, address, latitude, longitude, photo, is_anonymous } = req.body;
 

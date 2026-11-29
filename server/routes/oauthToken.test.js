@@ -43,7 +43,7 @@ async function fixture(run) {
   app.use(express.json());
   app.use(metadataRoutes);
   app.use('/oauth', oauthRoutes.createOAuthRouter({
-    clients: [{ id: 'test-client', name: 'ChatGPT', redirectUris: [callback], scopes: ['issues:read'], resources: [resource], tokenEndpointAuthMethod: 'none' }],
+    clients: [{ id: 'test-client', name: 'ChatGPT', redirectUris: [callback], scopes: ['issues:read', 'issues:write'], resources: [resource], tokenEndpointAuthMethod: 'none' }],
     requests: repository, users, issues, resourceUrl: resource,
   }));
   const listener = app.listen(0, '127.0.0.1');
@@ -52,8 +52,8 @@ async function fixture(run) {
   const params = () => new URLSearchParams({ grant_type: 'authorization_code', client_id: 'test-client',
     code, redirect_uri: callback, resource, code_verifier: verifier });
   const exchange = (body = params(), headers = {}) => fetch(endpoint, { method: 'POST', body, headers });
-  const gateway = (path, token, audience = resource) => fetch(`${endpoint.replace('/token', '')}/mcp/${path}`, {
-    method: path === 'validate' ? 'POST' : 'GET',
+  const gateway = (path, token, audience = resource, method = path === 'validate' ? 'POST' : 'GET') => fetch(`${endpoint.replace('/token', '')}/mcp/${path}`, {
+    method,
     headers: { Authorization: `Bearer ${token}`, 'X-MCP-Resource': audience },
   });
   const discovery = () => fetch(endpoint.replace('/oauth/token', '/.well-known/oauth-authorization-server'));
@@ -92,7 +92,7 @@ test('issuer discovery advertises the implemented public-client code flow', asyn
   expect(metadata.token_endpoint).toBe('https://civiq-1-um57.onrender.com/oauth/token');
   expect(metadata.token_endpoint_auth_methods_supported).toEqual(['none']);
   expect(metadata.code_challenge_methods_supported).toEqual(['S256']);
-  expect(metadata.scopes_supported).toEqual(['issues:read']);
+  expect(metadata.scopes_supported).toEqual(['issues:read', 'issues:write']);
   expect(metadata.authorization_response_iss_parameter_supported).toBe(true);
   expect(metadata.registration_endpoint).toBeUndefined();
 }));
@@ -109,6 +109,14 @@ test('gateway enforces token type, expiry, resource, scope, citizen, revocation 
   row.resource = originalResource;
   row.scope = [];
   expect((await gateway('validate', token)).status).toBe(403);
+  row.scope = ['issues:read'];
+  expect((await gateway('issues', token, resource, 'POST')).status).toBe(403);
+  row.scope = ['issues:write'];
+  const writeValidation = await (await gateway('validate', token)).json();
+  expect(writeValidation.scope).toBe('issues:write');
+  expect((await gateway('issues', token)).status).toBe(403);
+  row.scope = ['issues:read', 'issues:write'];
+  expect((await (await gateway('validate', token)).json()).scope).toBe('issues:read issues:write');
   row.scope = ['issues:read'];
   row.accessTokenExpiresAt = new Date(Date.now() - 1000);
   expect((await gateway('validate', token)).status).toBe(401);

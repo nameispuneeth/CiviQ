@@ -10,7 +10,7 @@ const employeeRoute=require("./routes/employeeRoute");
 const oauthRoute=require("./routes/oauthRoute");
 const oauthMetadataRoute=require("./routes/oauthMetadataRoute");
 
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 app.use(cors());
 
 mongoose.connect(process.env.MONGODB_URI)

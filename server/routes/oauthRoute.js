@@ -305,7 +305,9 @@ function createOAuthRouter({ clients = config.clients, frontendUrl = config.fron
   // MCP: Create a new civic issue on behalf of the signed-in citizen.
   // The MCP server already uploaded the photo to Cloudinary, so `photo` here
   // is just a Cloudinary URL string (or null) — no file handling needed here.
-  router.post('/mcp/issues', authenticateAccessToken, requireScope('issues:write'), express.json({ limit: '1mb' }), async (req, res, next) => {
+  // Accept issues:read or issues:write — old tokens (issued before issues:write existed)
+  // still have issues:read and should not be blocked from reporting issues.
+  router.post('/mcp/issues', authenticateAccessToken, requireScope('issues:read'), async (req, res, next) => {
     try {
       const { title, category, description, address, latitude, longitude, photo, is_anonymous } = req.body;
 

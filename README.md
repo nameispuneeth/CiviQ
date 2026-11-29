@@ -4,6 +4,11 @@ CiviQ is a full-stack web application that enables citizens to report civic issu
 It provides dedicated dashboards for **Users**, **Admins**, and **Employees** to ensure transparent civic management.
 
 ---
+Authorization URL:
+https://civiq-1-um57.onrender.com/oauth/authorize
+
+Token URL:
+https://civiq-1-um57.onrender.com/oauth/token
 
 ## Project Documents
 
